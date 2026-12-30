@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>श्री गणेश भजन मंडल, सोसोखेडा</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background-color: #fff8f0; color: #333; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #ff6f00, #d84315); color: white; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.95; }
+    .container { max-width: 520px; margin: 12px auto; padding: 12px; }
+    .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
+    button { background-color: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; padding: 10px; border-radius: 6px; width: 100%; font-size: 15px; margin-top: 6px; }
+    button:hover { background-color: #bf360c; }
+    .btn-green { background-color: #2e7d32; }
+    .btn-red { background-color: #c62828; }
+    .btn-blue { background-color: #1565c0; }
+    .btn-small { width: auto; padding: 5px 10px; font-size: 12px; margin: 2px; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+    .tab-btn { flex: 1; padding: 10px 4px; font-size: 12px; background: #ffe0b2; color: #e65100; border-radius: 8px; margin-top: 0; }
+    .tab-btn.active { background: #e65100; color: white; }
+    .summary { display: flex; justify-content: space-between; text-align: center; gap: 8px; margin-bottom: 12px; }
+    .summary div { flex: 1; padding: 10px 5px; border-radius: 8px; color: white; }
+    .bg-in { background-color: #2e7d32; }
+    .bg-out { background-color: #c62828; }
+    .bg-bal { background-color: #1565c0; }
+    .record-item { border-left: 4px solid #ff6f00; padding: 10px; background: #fafafa; margin-bottom: 10px; border-radius: 6px; border: 1px solid #eee; border-left-width: 4px; }
+    .record-meta { font-size: 11.5px; color: #555; margin-top: 5px; line-height: 1.5; }
+    .hidden { display: none; }
+    .badge { display: inline-block; padding: 3px 8px; background: #ffe0b2; color: #e65100; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px 6px; text-align: left; }
+    th { background-color: #fff3e0; color: #d84315; }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .gallery-card { background: #fafafa; border: 1px solid #eee; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .gallery-info { padding: 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🙏 श्री गणेश भजन मंडल, सोसोखेडा 🙏</h1>
+  <p>ता. धारणी, जि. अमरावती | रजि. नं. Maha/44/26</p>
+</header>
+
+<div class="container">
+  <!-- 1. लॉगिन स्क्रीन -->
+  <div id="loginSection" class="card">
+    <h3 style="margin-top:0; text-align:center;">पदाधिकारी / सदस्य लॉगिन</h3>
+    <label style="font-size:13px; color:#555;">सूची से अपना नाम चुनें:</label>
+    <select id="userSelect">
+      <option value="">-- अपना नाम चुनें --</option>
+    </select>
+    <input type="password" id="loginPin" placeholder="4-अंकों का PIN दर्ज करें" maxlength="4">
+    <button onclick="loginUser()">लॉगिन करें</button>
+    <p style="font-size:12px; color:#666; text-align:center;">*शुरुआती PIN सभी के लिए <b>1234</b> है।*</p>
+  </div>
+
+  <!-- 2. मुख्य डैशबोर्ड -->
+  <div id="appSection" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:12px;">
+      <div>
+        <strong id="userNameDisplay" style="font-size:16px;">नाम</strong><br>
+        <span class="badge" id="userRoleDisplay">पद</span>
+      </div>
+      <button onclick="logoutUser()" class="btn-small btn-red">लॉगआउट</button>
+    </div>
+
+    <!-- नेविगेशन टैब -->
+    <div class="tabs">
+      <button class="tab-btn active" id="btnTabHisab" onclick="switchTab('hisab')">💰 जमा-खर्च</button>
+      <button class="tab-btn" id="btnTabMembers" onclick="switchTab('members')">🎤 सदस्य</button>
+      <button class="tab-btn" id="btnTabMeeting" onclick="switchTab('meeting')">📅 मीटिंग</button>
+      <button class="tab-btn" id="btnTabGallery" onclick="switchTab('gallery')">📸 गैलरी</button>
+    </div>
+
+    <!-- टैब 1: जमा-खर्च (हिसाब) -->
+    <div id="tabHisab">
+      <div class="summary">
+        <div class="bg-in"><small>कुल जमा</small><br><strong id="totalIn">₹0</strong></div>
+        <div class="bg-out"><small>कुल खर्च</small><br><strong id="totalOut">₹0</strong></div>
+        <div class="bg-bal"><small>शेष राशि</small><br><strong id="totalBal">₹0</strong></div>
+      </div>
+
+      <!-- नया हिसाब जोड़ने का फॉर्म (केवल अध्यक्ष और कोषाध्यक्ष के लिए) -->
+      <div id="hisabFormCard" class="card hidden">
+        <h4 style="margin-top:0; color:#e65100;">➕ नया लेन-देन दर्ज करें</h4>
+        <select id="txType">
+          <option value="जमा">जमा (आय / चंदा / भेंट)</option>
+          <option value="खर्च">खर्च (वाद्य / यात्रा / अन्य)</option>
+        </select>
+        <input type="number" id="txAmount" placeholder="राशि (₹ में)">
+        <input type="text" id="txDesc" placeholder="विवरण (जैसे: भजन कार्यक्रम भेंट)">
+        <button class="btn-green" onclick="addTransaction()">हिसाब सुरक्षित करें</button>
+      </div>
+
+      <!-- फ़िल्टर और रिपोर्ट -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h4 style="margin:0;">📜 लेन-देन रिकॉर्ड</h4>
+          <select id="monthFilter" style="width:auto; padding:5px; font-size:12px;" onchange="renderHisab()">
+            <option value="ALL">सभी महीने (वार्षिक)</option>
+          </select>
+        </div>
+        <div id="hisabList"></div>
+      </div>
+    </div>
+
+    <!-- टैब 2: गायक / वादक / पदाधिकारी -->
+    <div id="tabMembers" class="hidden">
+      <div class="card">
+        <h4 style="margin-top:0; color:#e65100;">🎤 मंडल के पदाधिकारी एवं कलाकार</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>नाम</th>
+              <th>पद / भूमिका</th>
+            </tr>
+          </thead>
+          <tbody id="membersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- टैब 3: मीटिंग और ठराव -->
+    <div id="tabMeeting" class="hidden">
+      <div id="meetingFormCard" class="card hidden">
+        <h4 style="margin-top:0; color:#e65100;">📝 नया मीटिंग ठराव लिखें</h4>
+        <input type="text" id="meetTitle" placeholder="मीटिंग का विषय">
+        <textarea id="meetDesc" rows="3" placeholder="मीटिंग में लिए गए निर्णय (ठराव)..."></textarea>
+        <button class="btn-blue" onclick="addMeeting()">ठराव सुरक्षित करें</button>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">📅 मीटिंग एवं ठराव सूची</h4>
+        <div id="meetingList"></div>
+      </div>
+    </div>
+
+    <!-- टैब 4: भजन गैलरी -->
+    <div id="tabGallery" class="hidden">
+      <div id="galleryFormCard" class="card hidden">
+        <h4 style="margin-top:0; color:#e65100;">📸 कार्यक्रम की फोटो जोड़ें</h4>
+        <input type="text" id="photoTitle" placeholder="कार्यक्रम का नाम व स्थान">
+        <input type="file" id="photoFile" accept="image/*">
+        <button onclick="addPhoto()">फोटो अपलोड करें</button>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0;">🖼️ भजन संध्या यादें</h4>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // 1. मंडल के 11 सदस्यों व पदाधिकारियों की सूची
+  const membersData = [
+    { id: 1, name: "कुंजीलाल सावलकर", role: "अध्यक्ष", pin: "1234", canEditHisab: true, canEditMeeting: true },
+    { id: 2, name: "गोपाल खडके", role: "कोषाध्यक्ष", pin: "1234", canEditHisab: true, canEditMeeting: true },
+    { id: 3, name: "दयाराम मावस्कर", role: "उपाध्यक्ष", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 4, name: "बिनेस सावलकर", role: "सचिव", pin: "1234", canEditHisab: false, canEditMeeting: true },
+    { id: 5, name: "रामजी सावरकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 6, name: "नारायण मावस्कर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 7, name: "गणेश बेठेकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 8, name: "संतु सावलकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 9, name: "सुखराम जामुनकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 10, name: "संतोष बेठेकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false },
+    { id: 11, name: "सुधीर बेठेकर", role: "सदस्य / कलाकार", pin: "1234", canEditHisab: false, canEditMeeting: false }
+  ];
+
+  let currentUser = null;
+  let transactions = JSON.parse(localStorage.getItem('sgbm_hisab')) || [];
+  let meetings = JSON.parse(localStorage.getItem('sgbm_meetings')) || [];
+  let photos = JSON.parse(localStorage.getItem('sgbm_photos')) || [];
+
+  // पेज लोड होने पर नाम ड्रॉपडाउन और सदस्य टेबल भरें
+  window.onload = function() {
+    const select = document.getElementById('userSelect');
+    const tbody = document.getElementById('membersTableBody');
+    
+    membersData.forEach(m => {
+      let opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.name} (${m.role})`;
+      select.appendChild(opt);
+
+      let tr = document.createElement('tr');
+      tr.innerHTML = `<td>${m.id}</td><td><strong>${m.name}</strong></td><td>${m.role}</td>`;
+      tbody.appendChild(tr);
+    });
+  };
+
+  // लॉगिन फंक्शन
+  function loginUser() {
+    const userId = document.getElementById('userSelect').value;
+    const pin = document.getElementById('loginPin').value;
+    if (!userId) return alert("कृपया सूची से अपना नाम चुनें।");
+
+    const user = membersData.find(m => m.id == userId);
+    if (user && user.pin === pin) {
+      currentUser = user;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('userNameDisplay').textContent = user.name;
+      document.getElementById('userRoleDisplay').textContent = user.role;
+
+      // अधिकार (Permissions) के अनुसार फॉर्म दिखाएं या छिपाएं
+      document.getElementById('hisabFormCard').classList.toggle('hidden', !user.canEditHisab);
+      document.getElementById('meetingFormCard').classList.toggle('hidden', !user.canEditMeeting);
+      document.getElementById('galleryFormCard').classList.toggle('hidden', !user.canEditMeeting);
+
+      updateMonthFilter();
+      renderHisab();
+      renderMeetings();
+      renderGallery();
+    } else {
+      alert("गलत PIN! कृपया सही 4-अंकों का PIN डालें।");
+    }
+  }
+
+  function logoutUser() {
+    currentUser = null;
+    document.getElementById('loginPin').value = '';
+    document.getElementById('appSection').classList.add('hidden');
+    document.getElementById('loginSection').classList.remove('hidden');
+  }
+
+  // टैब बदलने का फंक्शन
+  function switchTab(tab) {
+    ['hisab', 'members', 'meeting', 'gallery'].forEach(t => {
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('hidden');
+      document.getElementById('btnTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove('active');
+    });
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+    document.getElementById('btnTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  }
+
+  // जमा-खर्च जोड़ना
+  function addTransaction() {
+    const type = document.getElementById('txType').value;
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    const desc = document.getElementById('txDesc').value.trim();
+
+    if (!amount || amount <= 0 || !desc) return alert("कृपया सही राशि और विवरण लिखें।");
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('hi-IN') + ' ' + now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+    const monthYear = now.toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' });
+
+    transactions.unshift({
+      id: Date.now(),
+      type,
+      amount,
+      desc,
+      date: dateStr,
+      monthYear,
+      addedBy: `${currentUser.name} (${currentUser.role})`
+    });
+
+    localStorage.setItem('sgbm_hisab', JSON.stringify(transactions));
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txDesc').value = '';
+    updateMonthFilter();
+    renderHisab();
+  }
+
+  function deleteTransaction(id) {
+    if (!confirm("क्या आप वाकई यह एंट्री हटाना चाहते हैं?")) return;
+    transactions = transactions.filter(t => t.id !== id);
+    localStorage.setItem('sgbm_hisab', JSON.stringify(transactions));
+    renderHisab();
+  }
+
+  function updateMonthFilter() {
+    const filter = document.getElementById('monthFilter');
+    const months = [...new Set(transactions.map(t => t.monthYear))];
+    filter.innerHTML = '<option value="ALL">सभी महीने (वार्षिक)</option>';
+    months.forEach(m => {
+      filter.innerHTML += `<option value="${m}">${m}</option>`;
+    });
+  }
+
+  function renderHisab() {
+    const selectedMonth = document.getElementById('monthFilter').value;
+    const listDiv = document.getElementById('hisabList');
+    listDiv.innerHTML = '';
+
+    let totalIn = 0, totalOut = 0;
+    const filtered = selectedMonth === 'ALL' ? transactions : transactions.filter(t => t.monthYear === selectedMonth);
+
+    filtered.forEach(t => {
+      if (t.type === 'जमा') totalIn += t.amount;
+      else totalOut += t.amount;
+
+      const color = t.type === 'जमा' ? '#2e7d32' : '#c62828';
+      const delBtn = currentUser.canEditHisab ? `<button class="btn-small btn-red" style="float:right;" onclick="deleteTransaction(${t.id})">हटाएं</button>` : '';
+
+      listDiv.innerHTML += `
+        <div class="record-item" style="border-left-color:${color};">
+          ${delBtn}
+          <strong style="color:${color};">${t.type}: ₹${t.amount}</strong> — ${t.desc}
+          <div class="record-meta">📅 ${t.date} | ✍️ एंट्री: ${t.addedBy}</div>
+        </div>
+      `;
+    });
+
+    if (filtered.length === 0) listDiv.innerHTML = '<p style="text-align:center; color:#777;">अभी कोई हिसाब दर्ज नहीं है।</p>';
+
+    document.getElementById('totalIn').textContent = '₹' + totalIn;
+    document.getElementById('totalOut').textContent = '₹' + totalOut;
+    document.getElementById('totalBal').textContent = '₹' + (totalIn - totalOut);
+  }
+
+  // मीटिंग ठराव जोड़ना
+  function addMeeting() {
+    const title = document.getElementById('meetTitle').value.trim();
+    const desc = document.getElementById('meetDesc').value.trim();
+    if (!title || !desc) return alert("विषय और ठराव दोनों लिखें।");
+
+    const dateStr = new Date().toLocaleDateString('hi-IN');
+    meetings.unshift({ id: Date.now(), title, desc, date: dateStr, addedBy: currentUser.name });
+    localStorage.setItem('sgbm_meetings', JSON.stringify(meetings));
+    document.getElementById('meetTitle').value = '';
+    document.getElementById('meetDesc').value = '';
+    renderMeetings();
+  }
+
+  function renderMeetings() {
+    const listDiv = document.getElementById('meetingList');
+    listDiv.innerHTML = meetings.length ? '' : '<p style="text-align:center; color:#777;">कोई मीटिंग रिकॉर्ड नहीं है।</p>';
+    meetings.forEach(m => {
+      listDiv.innerHTML += `
+        <div class="record-item">
+          <strong>📌 ${m.title}</strong>
+          <p style="margin:6px 0; font-size:14px;">${m.desc}</p>
+          <div class="record-meta">📅 दिनांक: ${m.date} | ✍️ लेखक: ${m.addedBy}</div>
+        </div>
+      `;
+    });
+  }
+
+  // फोटो गैलरी
+  function addPhoto() {
+    const title = document.getElementById('photoTitle').value.trim();
+    const fileInput = document.getElementById('photoFile');
+    if (!title || !fileInput.files[0]) return alert("कार्यक्रम का नाम लिखें और फोटो चुनें।");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      photos.unshift({ id: Date.now(), title, img: e.target.result, date: new Date().toLocaleDateString('hi-IN') });
+      localStorage.setItem('sgbm_photos', JSON.stringify(photos));
+      document.getElementById('photoTitle').value = '';
+      fileInput.value = '';
+      renderGallery();
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = photos.length ? '' : '<p style="grid-column:1/-1; text-align:center; color:#777;">अभी कोई फोटो अपलोड नहीं है।</p>';
+    photos.forEach(p => {
+      grid.innerHTML += `
+        <div class="gallery-card">
+          <img src="${p.img}" alt="${p.title}">
+          <div class="gallery-info"><strong>${p.title}</strong><br><small style="color:#666;">${p.date}</small></div>
+        </div>
+      `;
+    });
+  }
+</script>
+
+</body>
+</html>
