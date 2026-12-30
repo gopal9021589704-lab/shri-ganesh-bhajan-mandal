@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>श्री गणेश भजन मंडल सोसोखेड़ा</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background-color: #fff8f0; color: #333; }
+        header { background: linear-gradient(135deg, #ff6f00, #d84315); color: white; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        header h1 { margin: 0; font-size: 20px; }
+        header p { margin: 5px 0 0; font-size: 12px; opacity: 0.9; }
+        .container { max-width: 500px; margin: 15px auto; padding: 15px; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        input, select, textarea, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
+        button { background-color: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #bf360c; }
+        .btn-green { background-color: #2e7d32; }
+        .btn-red { background-color: #c62828; }
+        .btn-small { width: auto; padding: 5px 10px; font-size: 12px; margin-right: 5px; }
+        .summary { display: flex; justify-content: space-between; text-align: center; gap: 10px; }
+        .summary div { flex: 1; padding: 10px; border-radius: 8px; color: white; }
+        .bg-in { background-color: #2e7d32; }
+        .bg-out { background-color: #c62828; }
+        .bg-bal { background-color: #1565c0; }
+        .record-item { border-left: 4px solid #ff6f00; padding: 10px; background: #fafafa; margin-bottom: 10px; border-radius: 4px; }
+        .record-meta { font-size: 11px; color: #666; margin-top: 5px; }
+        .hidden { display: none; }
+        .badge { display: inline-block; padding: 3px 8px; background: #ffe0b2; color: #e65100; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🚩 श्री गणेश भजन मंडल, सोसोखेड़ा 🚩</h1>
+    <p>ता. धारणी, जि. अमरावती | रजि. नं. Maha/44/26</p>
+</header>
+
+<div class="container">
+    <!-- लॉगिन स्क्रीन -->
+    <div id="loginSection" class="card">
+        <h3 style="margin-top:0; text-align:center;">पदाधिकारी / सदस्य लॉगिन</h3>
+        <input type="tel" id="loginMobile" placeholder="मोबाइल नंबर दर्ज करें" maxlength="10">
+        <input type="password" id="loginPin" placeholder="4-अंकों का PIN दर्ज करें" maxlength="4">
+        <button onclick="loginUser()">लॉगिन करें</button>
+        <p style="font-size:12px; color:#666; text-align:center;">डेमो लॉगिन: 9021589704 | PIN: 1234</p>
+    </div>
+
+    <!-- मुख्य डैशबोर्ड -->
+    <div id="appSection" class="hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <strong id="userNameDisplay">नाम</strong><br>
+                <span class="badge" id="userRoleDisplay">पद</span>
+            </div>
+            <button onclick="logoutUser()" class="btn-small btn-red">लॉगआउट</button>
+        </div>
+
+        <!-- कुल हिसाब समरी -->
+        <div class="summary">
+            <div class="bg-in"><small>कुल जमा</small><br><strong id="totalIn">₹0</strong></div>
+            <div class="bg-out"><small>कुल खर्च</small><br><strong id="totalOut">₹0</strong></div>
+            <div class="bg-bal"><small>शेष राशि</small><br><strong id="totalBal">₹0</strong></div>
+        </div>
+
+        <!-- नया लेन-देन जोड़ें (केवल अध्यक्ष और कोषाध्यक्ष के लिए) -->
+        <div id="addTransactionBox" class="card hidden" style="margin-top:15px;">
+            <h4 style="margin-top:0;">नया जमा / खर्च दर्ज करें</h4>
+            <select id="txType">
+                <option value="जमा">जमा (Income +)</option>
+                <option value="खर्च">खर्च (Expense -)</option>
+            </select>
+            <input type="number" id="txAmount" placeholder="राशि (₹ में)">
+            <input type="text" id="txDesc" placeholder="विवरण (जैसे: भजन कार्यक्रम मानधन / साउंड किराया)">
+            <button onclick="addTransaction()" class="btn-green">हिसाब सुरक्षित करें</button>
+        </div>
+
+        <!-- मीटिंग व ठराव बॉक्स -->
+        <div class="card" style="margin-top:15px;">
+            <h4 style="margin-top:0;">मीटिंग और ठराव रजिस्टर</h4>
+            <div id="addMeetingBox" class="hidden">
+                <textarea id="meetingText" rows="2" placeholder="आज की मीटिंग का ठराव यहाँ लिखें..."></textarea>
+                <button onclick="addMeeting()">ठराव दर्ज करें</button>
+            </div>
+            <div id="meetingList"></div>
+        </div>
+
+        <!-- लेन-देन की सूची -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 style="margin:0;">लेन-देन का पूरा रिकॉर्ड</h4>
+                <button onclick="window.print()" class="btn-small">रिपोर्ट प्रिंट/PDF</button>
+            </div>
+            <hr>
+            <div id="transactionList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // पदाधिकारियों की सूची (आप इसे बाद में बदल सकते हैं)
+    const users = [
+        { name: "कुंजीलाल सावलकर", mobile: "9000000001", pin: "1111", role: "अध्यक्ष" },
+        { name: "गोपाल खड़के", mobile: "9021589704", pin: "1234", role: "कोषाध्यक्ष" },
+        { name: "दयाराम मावस्कर", mobile: "9000000002", pin: "2222", role: "उपाध्यक्ष" },
+        { name: "बिनेस सावलकर", mobile: "9000000003", pin: "3333", role: "सचिव" },
+        { name: "सदस्य (सामान्य)", mobile: "9000000004", pin: "4444", role: "अन्य सदस्य" }
+    ];
+
+    let currentUser = null;
+    let transactions = JSON.parse(localStorage.getItem('mandal_tx')) || [];
+    let meetings = JSON.parse(localStorage.getItem('mandal_meetings')) || [];
+
+    function loginUser() {
+        const mob = document.getElementById('loginMobile').value.trim();
+        const pin = document.getElementById('loginPin').value.trim();
+        const found = users.find(u => u.mobile === mob && u.pin === pin);
+
+        if (!found) {
+            alert("गलत मोबाइल नंबर या PIN! कृपया सही जानकारी डालें।");
+            return;
+        }
+        currentUser = found;
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('appSection').classList.remove('hidden');
+        document.getElementById('userNameDisplay').innerText = currentUser.name;
+        document.getElementById('userRoleDisplay').innerText = currentUser.role;
+
+        // अधिकार (Permissions) लागू करना
+        if (currentUser.role === "अध्यक्ष" || currentUser.role === "कोषाध्यक्ष") {
+            document.getElementById('addTransactionBox').classList.remove('hidden');
+        } else {
+            document.getElementById('addTransactionBox').classList.add('hidden');
+        }
+
+        if (currentUser.role === "अध्यक्ष" || currentUser.role === "सचिव") {
+            document.getElementById('addMeetingBox').classList.remove('hidden');
+        } else {
+            document.getElementById('addMeetingBox').classList.add('hidden');
+        }
+
+        renderData();
+    }
+
+    function logoutUser() {
+        currentUser = null;
+        document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('loginSection').classList.remove('hidden');
+        document.getElementById('loginPin').value = "";
+    }
+
+    function addTransaction() {
+        const type = document.getElementById('txType').value;
+        const amount = parseFloat(document.getElementById('txAmount').value);
+        const desc = document.getElementById('txDesc').value.trim();
+
+        if (!amount || amount <= 0 || !desc) {
+            alert("कृपया सही राशि और विवरण भरें।");
+            return;
+        }
+
+        const now = new Date();
+        const dateTime = now.toLocaleDateString('hi-IN') + " | " + now.toLocaleTimeString('hi-IN', {hour: '2-digit', minute:'2-digit'});
+
+        transactions.unshift({
+            id: Date.now(),
+            type,
+            amount,
+            desc,
+            dateTime,
+            addedBy: `${currentUser.name} (${currentUser.role})`,
+            editedBy: null
+        });
+
+        localStorage.setItem('mandal_tx', JSON.stringify(transactions));
+        document.getElementById('txAmount').value = "";
+        document.getElementById('txDesc').value = "";
+        renderData();
+    }
+
+    function editTransaction(id) {
+        const tx = transactions.find(t => t.id === id);
+        if (!tx) return;
+        const newAmt = prompt("नई राशि दर्ज करें:", tx.amount);
+        const newDesc = prompt("नया विवरण दर्ज करें:", tx.desc);
+
+        if (newAmt && parseFloat(newAmt) > 0 && newDesc) {
+            tx.amount = parseFloat(newAmt);
+            tx.desc = newDesc;
+            tx.editedBy = `संशोधित: ${currentUser.name} (${new Date().toLocaleDateString('hi-IN')})`;
+            localStorage.setItem('mandal_tx', JSON.stringify(transactions));
+            renderData();
+        }
+    }
+
+    function addMeeting() {
+        const text = document.getElementById('meetingText').value.trim();
+        if (!text) return;
+        const date = new Date().toLocaleDateString('hi-IN');
+        meetings.unshift({ text, date, by: `${currentUser.name} (${currentUser.role})` });
+        localStorage.setItem('mandal_meetings', JSON.stringify(meetings));
+        document.getElementById('meetingText').value = "";
+        renderData();
+    }
+
+    function renderData() {
+        let totalIn = 0, totalOut = 0;
+        const listDiv = document.getElementById('transactionList');
+        listDiv.innerHTML = "";
+
+        const canEdit = (currentUser.role === "अध्यक्ष" || currentUser.role === "कोषाध्यक्ष");
+
+        transactions.forEach(tx => {
+            if (tx.type === "जमा") totalIn += tx.amount;
+            else totalOut += tx.amount;
+
+            const color = tx.type === "जमा" ? "#2e7d32" : "#c62828";
+            const editBtn = canEdit ? `<button onclick="editTransaction(${tx.id})" class="btn-small" style="background:#ef6c00; margin-top:5px;">बदलाव करें (Edit)</button>` : "";
+            const editNote = tx.editedBy ? `<br><span style="color:#d84315;">⚠️ ${tx.editedBy}</span>` : "";
+
+            listDiv.innerHTML += `
+                <div class="record-item" style="border-left-color:${color};">
+                    <div style="display:flex; justify-content:space-between;">
+                        <strong>${tx.desc}</strong>
+                        <strong style="color:${color};">${tx.type === "जमा" ? "+" : "-"} ₹${tx.amount}</strong>
+                    </div>
+                    <div class="record-meta">
+                        📅 ${tx.dateTime} <br>
+                        ✍️ एंट्री: ${tx.addedBy}
+                        ${editNote}
+                    </div>
+                    ${editBtn}
+                </div>
+            `;
+        });
+
+        document.getElementById('totalIn').innerText = "₹" + totalIn;
+        document.getElementById('totalOut').innerText = "₹" + totalOut;
+        document.getElementById('totalBal').innerText = "₹" + (totalIn - totalOut);
+
+        const mList = document.getElementById('meetingList');
+        mList.innerHTML = meetings.map(m => `
+            <div class="record-item" style="border-left-color:#1565c0;">
+                <div>${m.text}</div>
+                <div class="record-meta">📅 ${m.date} | ✍️ ${m.by}</div>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>
