@@ -17,8 +17,6 @@
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
-        
-        /* Header */
         header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
@@ -28,8 +26,6 @@
         }
         header h1 { margin: 0; font-size: 1.4rem; }
         header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.95; }
-
-        /* Navigation Tabs */
         .nav-tabs {
             display: flex;
             overflow-x: auto;
@@ -56,12 +52,8 @@
             border-bottom: 3px solid var(--primary);
             background: #fff3e0;
         }
-
-        /* Sections */
         .section { display: none; padding: 15px; max-width: 800px; margin: auto; }
         .section.active { display: block; }
-
-        /* Lock Screen Box */
         .lock-box {
             background: #fff;
             border: 2px dashed #ffb74d;
@@ -72,20 +64,14 @@
         }
         .lock-box h3 { color: var(--primary-dark); margin-top: 0; }
         .lock-box p { color: #555; font-size: 0.9rem; margin-bottom: 15px; }
-
-        /* Role Based Visibility */
         .private-content { display: none; }
         body.role-member .private-content,
         body.role-admin .private-content { display: block; }
-
         body.role-member .lock-box,
         body.role-admin .lock-box { display: none; }
-
         .admin-only { display: none; }
         body.role-admin .admin-only { display: block; }
         body.role-admin td.admin-only, body.role-admin th.admin-only { display: table-cell; }
-
-        /* Summary Cards */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -101,8 +87,6 @@
         }
         .sum-card span { display: block; font-size: 0.75rem; color: #666; }
         .sum-card strong { font-size: 1.05rem; margin-top: 4px; display: block; }
-
-        /* Forms & Inputs */
         .card {
             background: var(--card);
             padding: 15px;
@@ -135,8 +119,6 @@
         .btn-green { background: var(--green); }
         .btn-blue { background: var(--blue); width: auto; padding: 10px 20px; }
         .btn-red { background: var(--red); padding: 5px 10px; width: auto; font-size: 0.8rem; }
-
-        /* Floating Login Bar */
         .login-bar {
             position: fixed;
             bottom: 15px;
@@ -158,14 +140,10 @@
         }
         body.role-member .login-toggle-btn { background: var(--blue); }
         body.role-admin .login-toggle-btn { background: var(--green); }
-
-        /* Tables & Lists */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
         th, td { border: 1px solid #eee; padding: 8px; text-align: left; }
         th { background: #fff3e0; color: var(--primary-dark); }
-        
-        /* Photo Gallery */
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -181,8 +159,6 @@
         }
         .photo-item img { width: 100%; height: 135px; object-fit: cover; display: block; }
         .photo-item p { margin: 6px; font-size: 0.8rem; color: #444; }
-
-        /* Thrav / Application Print Box */
         .letter-preview {
             background: #fff;
             border: 2px solid #333;
@@ -193,11 +169,12 @@
         }
         .status-badge {
             display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 2px 8px;
+            background: rgba(255,255,255,0.25);
+            padding: 3px 10px;
             border-radius: 12px;
-            font-size: 0.75rem;
-            margin-top: 5px;
+            font-size: 0.8rem;
+            margin-top: 6px;
+            font-weight: bold;
         }
         @media print {
             body * { visibility: hidden; }
@@ -221,7 +198,6 @@
     <button onclick="openTab('thrav', this)">📝 ठराव/अर्जी</button>
 </div>
 
-<!-- 1. आय-व्यय (Hisab) Section -->
 <div id="hisab" class="section active">
     <div class="lock-box">
         <h3>🔒 मंडल का निजी हिसाब-किताब</h3>
@@ -278,7 +254,6 @@
     </div>
 </div>
 
-<!-- 2. फोटो गैलरी (Gallery) Section -->
 <div id="gallery" class="section">
     <div class="lock-box">
         <h3>🔒 मंडल की फोटो गैलरी</h3>
@@ -303,7 +278,6 @@
     </div>
 </div>
 
-<!-- 3. सदस्य सूची (Members) Section -->
 <div id="members" class="section">
     <div class="lock-box">
         <h3>🔒 सदस्य एवं संपर्क सूची</h3>
@@ -343,7 +317,6 @@
     </div>
 </div>
 
-<!-- 4. ठराव / अर्जी (Thrav / Application) Section -->
 <div id="thrav" class="section">
     <div class="card">
         <h3>📝 ठराव / अर्जी तैयार करें</h3>
@@ -375,19 +348,16 @@
     </div>
 </div>
 
-<!-- Floating Login / Logout Button -->
 <div class="login-bar">
     <button class="login-toggle-btn" id="loginBtn" onclick="handleLoginButton()">🔒 लॉगिन (सदस्य / अध्यक्ष-कोषाध्यक्ष)</button>
 </div>
 
-<!-- Firebase SDK & App Logic -->
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { 
-        getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy, serverTimestamp 
+        getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc 
     } from "https://gstatic.com";
 
-    // आपकी असली Firebase Configuration
     const firebaseConfig = {
         apiKey: "AIzaSyBf1_S4rMlDaMZFMHXPgWPxARK84qS-zSo",
         authDomain: "firebaseapp.com",
@@ -401,15 +371,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // ==========================================
-    // पिन सेटिंग:
-    // MEMBER_PIN = बाकी सदस्यों के लिए (सिर्फ देख सकेंगे, बदल नहीं पाएंगे)
-    // ADMIN_PIN  = अध्यक्ष और कोषाध्यक्ष के लिए (ऐप में अदला-बदली कर सकेंगे)
-    // ==========================================
     const MEMBER_PIN = "1111";
     const ADMIN_PIN  = "9999";
 
-    // मंडल के मूल 11 सदस्यों की सूची (पूरा नाम और उपनाम)
     const defaultMembers = [
         { name: "कुंजीलाल", surname: "सावलकर", role: "सदस्य / कलाकार", phone: "" },
         { name: "दयाराम", surname: "मावस्कर", role: "सदस्य / कलाकार", phone: "" },
@@ -424,12 +388,10 @@
         { name: "सुधीर", surname: "बेठेकर", role: "सदस्य / कलाकार", phone: "" }
     ];
 
-    // आज की तारीख सेट करें
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('txDate').value = today;
     document.getElementById('prevDate').innerText = new Date().toLocaleDateString('hi-IN');
 
-    // टैब बदलने का फंक्शन
     window.openTab = function(tabId, btn) {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
@@ -437,7 +399,6 @@
         btn.classList.add('active');
     };
 
-    // लॉगिन प्रक्रिया
     window.loginPrompt = function() {
         const pin = prompt("कृपया अपना पिन (PIN) दर्ज करें:\n• सदस्य पिन (सिर्फ देखने के लिए)\n• अध्यक्ष / कोषाध्यक्ष पिन (अदला-बदली करने के लिए)");
         if (pin === null) return;
@@ -457,7 +418,6 @@
         }
     };
 
-    // नीचे वाले बटन का नियंत्रण
     window.handleLoginButton = function() {
         if (document.body.classList.contains('role-admin') || document.body.classList.contains('role-member')) {
             document.body.classList.remove('role-admin', 'role-member');
@@ -468,9 +428,8 @@
         }
     };
 
-    // 1. लाइव आय-व्यय (Transactions) सुनें
-    const txQuery = query(collection(db, "transactions"), orderBy("date", "desc"));
-    onSnapshot(txQuery, (snapshot) => {
+    // 1. लाइव आय-व्यय
+    onSnapshot(collection(db, "transactions"), (snapshot) => {
         document.getElementById('syncStatus').innerText = "🟢 लाइव जुड़ा हुआ है";
         const tbody = document.getElementById('txList');
         tbody.innerHTML = "";
@@ -480,8 +439,11 @@
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#777;">अभी कोई हिसाब दर्ज नहीं है।</td></tr>';
         }
 
-        snapshot.forEach((docSnap) => {
-            const d = docSnap.data();
+        const items = [];
+        snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
+        items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        items.forEach((d) => {
             const amt = Number(d.amount) || 0;
             if (d.type === 'income') inc += amt;
             else exp += amt;
@@ -494,7 +456,7 @@
                     <td>${d.date || ''}</td>
                     <td>${d.title}</td>
                     <td style="color:${color}; font-weight:bold;">${sign}₹${amt}</td>
-                    <td class="admin-only"><button class="btn btn-red" onclick="deleteItem('transactions', '${docSnap.id}')">X</button></td>
+                    <td class="admin-only"><button class="btn btn-red" onclick="deleteItem('transactions', '${d.id}')">X</button></td>
                 </tr>
             `;
         });
@@ -503,11 +465,10 @@
         document.getElementById('totalExpense').innerText = "₹" + exp;
         document.getElementById('netBalance').innerText = "₹" + (inc - exp);
     }, (err) => {
-        document.getElementById('syncStatus').innerText = "🔴 डेटाबेस कनेक्शन त्रुटि (Firestore नियम जांचें)";
+        document.getElementById('syncStatus').innerText = "🔴 त्रुटि: " + err.code;
         console.error(err);
     });
 
-    // नया हिसाब जोड़ें
     window.addTransaction = async function() {
         const type = document.getElementById('txType').value;
         const title = document.getElementById('txTitle').value.trim();
@@ -522,7 +483,7 @@
 
         try {
             await addDoc(collection(db, "transactions"), {
-                type, title, amount, date, createdAt: serverTimestamp()
+                type, title, amount, date, createdAt: Date.now()
             });
             document.getElementById('txTitle').value = "";
             document.getElementById('txAmount').value = "";
@@ -534,29 +495,30 @@
     };
 
     // 2. लाइव फोटो गैलरी
-    const photoQuery = query(collection(db, "photos"), orderBy("createdAt", "desc"));
-    onSnapshot(photoQuery, (snapshot) => {
+    onSnapshot(collection(db, "photos"), (snapshot) => {
         const grid = document.getElementById('galleryGrid');
         grid.innerHTML = "";
         if (snapshot.empty) {
             grid.innerHTML = '<p style="color:#777;">अभी कोई फोटो अपलोड नहीं की गई है।</p>';
             return;
         }
-        snapshot.forEach((docSnap) => {
-            const d = docSnap.data();
+        const photos = [];
+        snapshot.forEach((docSnap) => photos.push({ id: docSnap.id, ...docSnap.data() }));
+        photos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        photos.forEach((d) => {
             grid.innerHTML += `
                 <div class="photo-item">
                     <img src="${d.imageData}" alt="भजन मंडल फोटो">
                     <p>${d.caption || ''}</p>
                     <div class="admin-only">
-                        <button class="btn btn-red" onclick="deleteItem('photos', '${docSnap.id}')">हटाएं</button>
+                        <button class="btn btn-red" onclick="deleteItem('photos', '${d.id}')">हटाएं</button>
                     </div>
                 </div>
             `;
         });
     });
 
-    // फोटो कम्प्रेशन और अपलोड
     window.uploadPhoto = function() {
         const fileInput = document.getElementById('photoInput');
         const caption = document.getElementById('photoCaption').value.trim();
@@ -586,7 +548,7 @@
                     await addDoc(collection(db, "photos"), {
                         imageData: compressedBase64,
                         caption: caption,
-                        createdAt: serverTimestamp()
+                        createdAt: Date.now()
                     });
                     fileInput.value = "";
                     document.getElementById('photoCaption').value = "";
@@ -601,31 +563,33 @@
         reader.readAsDataURL(file);
     };
 
-    // 3. लाइव सदस्य सूची (पूरा नाम और उपनाम के साथ)
+    // 3. लाइव सदस्य सूची
     let seededDefaults = false;
-    const memberQuery = query(collection(db, "members"), orderBy("createdAt", "asc"));
-    onSnapshot(memberQuery, async (snapshot) => {
+    onSnapshot(collection(db, "members"), async (snapshot) => {
         const tbody = document.getElementById('memberList');
         
-        // अगर डेटाबेस बिल्कुल खाली है, तो पहली बार में सभी 11 सदस्यों को अपने आप जोड़ दें
         if (snapshot.empty && !seededDefaults) {
             seededDefaults = true;
-            for (const m of defaultMembers) {
+            for (let i = 0; i < defaultMembers.length; i++) {
+                const m = defaultMembers[i];
                 await addDoc(collection(db, "members"), {
                     name: m.name,
                     surname: m.surname,
                     role: m.role,
                     phone: m.phone,
-                    createdAt: serverTimestamp()
+                    order: i + 1
                 });
             }
             return;
         }
 
+        const list = [];
+        snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => (a.order || 999) - (b.order || 999));
+
         tbody.innerHTML = "";
         let index = 1;
-        snapshot.forEach((docSnap) => {
-            const d = docSnap.data();
+        list.forEach((d) => {
             const fullName = `${d.name || ''} ${d.surname || ''}`.trim();
             tbody.innerHTML += `
                 <tr>
@@ -633,13 +597,12 @@
                     <td><strong>${fullName}</strong></td>
                     <td>${d.role || '-'}</td>
                     <td><a href="tel:${d.phone}" style="color:var(--primary); text-decoration:none;">${d.phone || '-'}</a></td>
-                    <td class="admin-only"><button class="btn btn-red" onclick="deleteItem('members', '${docSnap.id}')">X</button></td>
+                    <td class="admin-only"><button class="btn btn-red" onclick="deleteItem('members', '${d.id}')">X</button></td>
                 </tr>
             `;
         });
     });
 
-    // नया सदस्य जोड़ें
     window.addMember = async function() {
         const name = document.getElementById('memName').value.trim();
         const surname = document.getElementById('memSurname').value.trim();
@@ -652,7 +615,7 @@
         btn.disabled = true;
         try {
             await addDoc(collection(db, "members"), {
-                name, surname, role, phone, createdAt: serverTimestamp()
+                name, surname, role, phone, order: Date.now()
             });
             document.getElementById('memName').value = "";
             document.getElementById('memSurname').value = "";
@@ -664,14 +627,12 @@
         btn.disabled = false;
     };
 
-    // डेटा हटाने का साझा फंक्शन
     window.deleteItem = async function(colName, id) {
         if (confirm("क्या आप वाकई इसे हटाना चाहते हैं?")) {
             await deleteDoc(doc(db, colName, id));
         }
     };
 
-    // 4. ठराव प्रीव्यू अपडेट
     window.updatePreview = function() {
         document.getElementById('prevType').innerText = document.getElementById('docType').value;
         document.getElementById('prevSubject').innerText = document.getElementById('docSubject').value || "........................................";
