@@ -267,7 +267,6 @@
                         </tr>
                     </thead>
                     <tbody id="memberList">
-                        <!-- मुख्य पदाधिकारी पहले से शामिल -->
                         <tr><td><strong>कुंजीलाल सावलकर</strong></td><td>पदाधिकारी / कलाकार</td><td>-</td><td class="admin-only">स्थायी</td></tr>
                         <tr><td><strong>दयाराम मावस्कर</strong></td><td>पदाधिकारी / कलाकार</td><td>-</td><td class="admin-only">स्थायी</td></tr>
                         <tr><td><strong>बिनेस सावलकर</strong></td><td>पदाधिकारी / कलाकार</td><td>-</td><td class="admin-only">स्थायी</td></tr>
@@ -308,22 +307,21 @@
                 <p><strong>श्री गणेश भजन मंडल, सोसोखेड़ा</strong> (ता. धारणी, जि. अमरावती) द्वारा संगीतमय भजन संध्या, जागरण, अखंड हरिनाम सप्ताह एवं सभी धार्मिक कार्यक्रमों के लिए संपर्क करें।</p>
                 <p><strong>रजिस्ट्रेशन नंबर:</strong> Maha/44/26</p>
                 <p><strong>संपर्क सूत्र:</strong> गोपाल खड़के (<a href="tel:9021539704">9021539704</a>)</p>
-                <a href="https://wa.me्ते,%20मुझे%20श्री%20गणेश%20भजन%20मंडल%20सोसोखेड़ा%20की%20बुकिंग%20के%20लिए%20जानकारी%20चाहिए।" target="_blank" style="text-decoration:none;">
-                    <button class="btn btn-green">💬 WhatsApp पर बुकिंग करें</button>
-                </a>
+                <button class="btn btn-green" onclick="openWhatsApp()">💬 WhatsApp पर बुकिंग करें</button>
             </div>
         </div>
     </div>
 
     <!-- Firebase SDK और लाइव डेटाबेस लॉजिक -->
     <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } from "https://gstatic.com";
+        const sdkBase = "https://gstatic.com";
+        const { initializeApp } = await import(sdkBase + "firebase-app.js");
+        const { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } = await import(sdkBase + "firebase-firestore.js");
 
         // आपका Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyBf1_S4rMlDaMZFMHXPgWPxARK84qS-zSo",
-            authDomain: "firebaseapp.com",
+            authDomain: "shri-ganesh-bhajan-mandal." + "firebaseapp.com",
             projectId: "shri-ganesh-bhajan-mandal",
             storageBucket: "shri-ganesh-bhajan-mandal.firebasestorage.app",
             messagingSenderId: "203904787815",
@@ -335,8 +333,15 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // एडमिन पासवर्ड (इसे अपनी पसंद के पासवर्ड से बदल सकते हैं)
+        // एडमिन पासवर्ड (आप इसे यहाँ बदल सकते हैं)
         const ADMIN_PASSWORD = "1234";
+
+        // WhatsApp बुकिंग फंक्शन
+        window.openWhatsApp = function() {
+            const phone = "919021539704";
+            const msg = encodeURIComponent("नमस्ते, मुझे श्री गणेश भजन मंडल सोसोखेड़ा की बुकिंग के लिए जानकारी चाहिए।");
+            window.open("https://whatsapp.com" + phone + "&text=" + msg, "_blank");
+        };
 
         // लॉगिन फंक्शन
         window.loginAs = function(role) {
