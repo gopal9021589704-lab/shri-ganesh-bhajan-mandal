@@ -1,3 +1,24 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBf1_S4rMlDaMZFMHXPgWPxARK84qS-zSo",
+  authDomain: "shri-ganesh-bhajan-mandal.firebaseapp.com",
+  projectId: "shri-ganesh-bhajan-mandal",
+  storageBucket: "shri-ganesh-bhajan-mandal.firebasestorage.app",
+  messagingSenderId: "203904787815",
+  appId: "1:203904787815:web:5fc98a00c8c346b2b57bc2",
+  measurementId: "G-K3PMLBEV9Z"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -13,11 +34,31 @@
             --text: #333333;
             --green: #2e7d32;
             --red: #c62828;
+            --blue: #1565c0;
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
         
-        /* Header */
+        /* Login Screen */
+        #loginScreen {
+            max-width: 420px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .login-box {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            text-align: center;
+            border-top: 5px solid var(--primary);
+        }
+        .login-box h2 { color: var(--primary-dark); margin: 0 0 5px; }
+        .login-box p { font-size: 0.85rem; color: #666; margin-bottom: 20px; }
+
+        /* Main App Container */
+        #mainApp { display: none; }
+
         header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
@@ -25,10 +66,25 @@
             text-align: center;
             box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-        header h1 { margin: 0; font-size: 1.4rem; }
-        header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+        header h1 { margin: 0; font-size: 1.35rem; }
+        header p { margin: 4px 0 8px; font-size: 0.82rem; opacity: 0.9; }
+        .role-badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.25);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            border: 1px solid rgba(255,255,255,0.4);
+            margin: 2px;
+            cursor: pointer;
+        }
 
-        /* Navigation Tabs */
+        /* केवल एडमिन को दिखने वाले हिस्से */
+        .admin-only { display: none !important; }
+        body.is-admin .admin-only { display: block !important; }
+        body.is-admin td.admin-only, body.is-admin th.admin-only { display: table-cell !important; }
+        body.is-admin button.admin-only { display: inline-block !important; }
+
         .nav-tabs {
             display: flex;
             overflow-x: auto;
@@ -56,11 +112,9 @@
             background: #fff3e0;
         }
 
-        /* Sections */
         .section { display: none; padding: 15px; max-width: 800px; margin: auto; }
         .section.active { display: block; }
 
-        /* Summary Cards */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -77,7 +131,6 @@
         .sum-card span { display: block; font-size: 0.75rem; color: #666; }
         .sum-card strong { font-size: 1.1rem; margin-top: 4px; display: block; }
 
-        /* Forms & Inputs */
         .card {
             background: var(--card);
             padding: 15px;
@@ -88,7 +141,7 @@
         .card h3 { margin-top: 0; color: var(--primary-dark); border-bottom: 1px solid #eee; padding-bottom: 8px; }
         input, select, textarea {
             width: 100%;
-            padding: 10px;
+            padding: 11px;
             margin: 6px 0 12px;
             border: 1px solid #ccc;
             border-radius: 6px;
@@ -105,16 +158,16 @@
             font-weight: bold;
             cursor: pointer;
         }
-        .btn:hover { background: var(--primary-dark); }
         .btn-green { background: var(--green); }
-        .btn-red { background: var(--red); padding: 5px 10px; width: auto; font-size: 0.8rem; }
+        .btn-blue-full { background: var(--blue); }
+        .btn-sm { padding: 4px 8px; width: auto; font-size: 0.78rem; margin: 2px; border-radius: 4px; color: white; border: none; cursor: pointer; }
+        .btn-red { background: var(--red); }
+        .btn-blue { background: var(--blue); }
 
-        /* Tables & Lists */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-        th, td { border: 1px solid #eee; padding: 8px; text-align: left; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+        th, td { border: 1px solid #eee; padding: 8px 6px; text-align: left; }
         th { background: #fff3e0; color: var(--primary-dark); }
         
-        /* Photo Gallery */
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -126,11 +179,11 @@
             overflow: hidden;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             text-align: center;
+            padding-bottom: 5px;
         }
         .photo-item img { width: 100%; height: 130px; object-fit: cover; }
         .photo-item p { margin: 5px; font-size: 0.8rem; color: #555; }
 
-        /* Thrav / Application Print Box */
         .letter-preview {
             background: #fff;
             border: 2px solid #333;
@@ -148,171 +201,202 @@
 </head>
 <body>
 
-<header>
-    <h1>🚩 श्री गणेश भजन मंडल 🚩</h1>
-    <p>ग्राम: सोसोखेड़ा, ता. धारणी, जि. अमरावती (महाराष्ट्र) | रजि. नं. Maha/44/26</p>
-</header>
-
-<!-- Navigation Tabs -->
-<div class="nav-tabs">
-    <button class="active" onclick="openTab('hisab', this)">💰 हिसाब-किताब</button>
-    <button onclick="openTab('masik', this)">📅 मासिक जमा</button>
-    <button onclick="openTab('members', this)">👥 11 सदस्य</button>
-    <button onclick="openTab('gallery', this)">🖼️ फोटो गैलरी</button>
-    <button onclick="openTab('thrav', this)">📝 ठराव / आवेदन</button>
-</div>
-
-<!-- 1. हिसाब-किताब (जमा और खर्चा) -->
-<div id="hisab" class="section active">
-    <div class="summary-grid">
-        <div class="sum-card">
-            <span>कुल जमा</span>
-            <strong style="color: var(--green);" id="totalJama">₹ 0</strong>
-        </div>
-        <div class="sum-card">
-            <span>कुल खर्चा</span>
-            <strong style="color: var(--red);" id="totalKharcha">₹ 0</strong>
-        </div>
-        <div class="sum-card">
-            <span>शेष बैलेंस</span>
-            <strong style="color: var(--primary-dark);" id="netBalance">₹ 0</strong>
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>नया जमा / खर्चा जोड़ें</h3>
-        <select id="txType">
-            <option value="jama">➕ जमा राशि (चंदा / भजन भेंट / अन्य)</option>
-            <option value="kharcha">➖ खर्चा (वाद्य यंत्र / यात्रा / प्रसाद / अन्य)</option>
-        </select>
-        <input type="text" id="txDesc" placeholder="विवरण लिखें (जैसे: प्रोग्राम भेंट या ढोलक रिपेयर)">
-        <input type="number" id="txAmount" placeholder="राशि (₹ में)">
-        <div style="display: flex; gap: 8px;">
-            <input type="date" id="txDate">
-            <select id="txMonth">
-                <option value="जनवरी">जनवरी</option><option value="फरवरी">फरवरी</option>
-                <option value="मार्च">मार्च</option><option value="अप्रैल">अप्रैल</option>
-                <option value="मई">मई</option><option value="जून">जून</option>
-                <option value="जुलाई">जुलाई</option><option value="अगस्त">अगस्त</option>
-                <option value="सितंबर">सितंबर</option><option value="अक्टूबर">अक्टूबर</option>
-                <option value="नवंबर">नवंबर</option><option value="दिसंबर">दिसंबर</option>
-            </select>
-            <input type="number" id="txYear" value="2026" style="width: 100px;">
-        </div>
-        <button class="btn" onclick="addTransaction()">हिसाब में सेव करें</button>
-    </div>
-
-    <div class="card">
-        <h3>महीने व साल का विवरण</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>तारीख / महीना</th>
-                    <th>विवरण</th>
-                    <th>राशि</th>
-                    <th>हटाएं</th>
-                </tr>
-            </thead>
-            <tbody id="txList"></tbody>
-        </table>
-    </div>
-</div>
-
-<!-- 2. मासिक जमा (सदस्यों की मासिक बचत/शुल्क) -->
-<div id="masik" class="section">
-    <div class="card">
-        <h3>सदस्य मासिक जमा एंट्री</h3>
-        <select id="masikMember">
-            <option value="">-- सदस्य चुनें --</option>
-        </select>
-        <div style="display: flex; gap: 8px;">
-            <select id="masikMonth">
-                <option value="जनवरी">जनवरी</option><option value="फरवरी">फरवरी</option>
-                <option value="मार्च">मार्च</option><option value="अप्रैल">अप्रैल</option>
-                <option value="मई">मई</option><option value="जून">जून</option>
-                <option value="जुलाई">जुलाई</option><option value="अगस्त">अगस्त</option>
-                <option value="सितंबर">सितंबर</option><option value="अक्टूबर">अक्टूबर</option>
-                <option value="नवंबर">नवंबर</option><option value="दिसंबर">दिसंबर</option>
-            </select>
-            <input type="number" id="masikYear" value="2026" style="width: 110px;">
-        </div>
-        <input type="date" id="masikDate">
-        <input type="number" id="masikAmount" placeholder="मासिक जमा राशि (₹)">
-        <button class="btn btn-green" onclick="addMasikJama()">मासिक जमा सेव करें</button>
-    </div>
-
-    <div class="card">
-        <h3>मासिक जमा रिकॉर्ड</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>सदस्य का नाम</th>
-                    <th>महीना / साल</th>
-                    <th>तारीख</th>
-                    <th>राशि</th>
-                </tr>
-            </thead>
-            <tbody id="masikList"></tbody>
-        </table>
-    </div>
-</div>
-
-<!-- 3. पूरे 11 सदस्यों की सूची -->
-<div id="members" class="section">
-    <div class="card">
-        <h3>मंडल के 11 पदाधिकारी एवं कलाकार</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>क्र.</th>
-                    <th>नाम व उपनाम</th>
-                    <th>पद / भूमिका</th>
-                </tr>
-            </thead>
-            <tbody id="membersTable"></tbody>
-        </table>
-    </div>
-</div>
-
-<!-- 4. फोटो गैलरी -->
-<div id="gallery" class="section">
-    <div class="card">
-        <h3>कार्यक्रम की फोटो अपलोड करें</h3>
-        <input type="text" id="photoTitle" placeholder="फोटो का विवरण (जैसे: गणेश उत्सव भजन संध्या)">
-        <input type="date" id="photoDate">
-        <input type="file" id="photoInput" accept="image/*">
-        <button class="btn" onclick="uploadPhoto()">गैलरी में फोटो डालें</button>
-        <p id="uploadStatus" style="color: var(--primary); font-size: 0.85rem;"></p>
-    </div>
-
-    <div class="gallery-grid" id="photoGallery"></div>
-</div>
-
-<!-- 5. ठराव / आवेदन पत्र लेखन -->
-<div id="thrav" class="section">
-    <div class="card">
-        <h3>ठराव / आवेदन पत्र तैयार करें</h3>
-        <select id="docType" onchange="generateLetter()">
-            <option value="thrav">📜 मंडल बैठक ठराव (प्रस्ताव)</option>
-            <option value="avedan">✉️ शासकीय / बैंक / कार्यक्रम आवेदन पत्र</option>
-        </select>
-        <input type="text" id="docSubject" placeholder="विषय (जैसे: बैंक खाता खोलने बाबत / भजन कार्यक्रम अनुमति)" oninput="generateLetter()">
-        <input type="text" id="docTo" placeholder="प्रति (केवल आवेदन के लिए, जैसे: माननीय शाखा प्रबंधक / तहसीलदार महोदय)" oninput="generateLetter()">
-        <input type="date" id="docDate" onchange="generateLetter()">
-        <textarea id="docBody" rows="5" placeholder="ठराव या आवेदन का मुख्य विवरण यहाँ लिखें..." oninput="generateLetter()"></textarea>
+<!-- 0. लॉगिन स्क्रीन -->
+<div id="loginScreen">
+    <div class="login-box">
+        <h2>🚩 श्री गणेश भजन मंडल 🚩</h2>
+        <p>ग्राम: सोसोखेड़ा, ता. धारणी, जि. अमरावती<br>रजि. नं. Maha/44/26</p>
         
-        <div id="printArea" class="letter-preview"></div>
-        <br>
-        <button class="btn" onclick="window.print()">🖨️ प्रिंट करें / PDF सेव करें</button>
+        <select id="loginMemberSelect">
+            <option value="सदस्य">-- अपना नाम चुनें (वैकल्पिक) --</option>
+        </select>
+        
+        <input type="password" id="loginPinInput" placeholder="पासवर्ड (PIN) दर्ज करें" inputmode="numeric" style="text-align: center; font-size: 1.1rem; letter-spacing: 3px;">
+        <button class="btn" onclick="handleLogin()">🔓 ऐप खोलें (लॉगिन)</button>
+        <p style="font-size: 0.78rem; color: #888; margin-top: 14px;">केवल मंडल के 11 सदस्यों एवं पदाधिकारियों हेतु सुरक्षित</p>
+    </div>
+</div>
+
+<!-- मुख्य ऐप -->
+<div id="mainApp">
+    <header>
+        <h1>🚩 श्री गणेश भजन मंडल 🚩</h1>
+        <p>ग्राम: सोसोखेड़ा, ता. धारणी, जि. अमरावती (महाराष्ट्र) | रजि. नं. Maha/44/26</p>
+        <div>
+            <span class="role-badge" id="userBadge">👤 सदस्य मोड (सिर्फ देखने हेतु)</span>
+            <span class="role-badge" style="background:#b71c1c;" onclick="logoutApp()">🚪 लॉगआउट</span>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="active" onclick="openTab('hisab', this)">💰 हिसाब-किताब</button>
+        <button onclick="openTab('masik', this)">📅 मासिक जमा</button>
+        <button onclick="openTab('members', this)">👥 11 सदस्य</button>
+        <button onclick="openTab('gallery', this)">🖼️ फोटो गैलरी</button>
+        <button onclick="openTab('thrav', this)">📝 ठराव / आवेदन</button>
+    </div>
+
+    <!-- 1. हिसाब-किताब -->
+    <div id="hisab" class="section active">
+        <div class="summary-grid">
+            <div class="sum-card">
+                <span>कुल जमा</span>
+                <strong style="color: var(--green);" id="totalJama">₹ 0</strong>
+            </div>
+            <div class="sum-card">
+                <span>कुल खर्चा</span>
+                <strong style="color: var(--red);" id="totalKharcha">₹ 0</strong>
+            </div>
+            <div class="sum-card">
+                <span>शेष बैलेंस</span>
+                <strong style="color: var(--primary-dark);" id="netBalance">₹ 0</strong>
+            </div>
+        </div>
+
+        <div class="card admin-only">
+            <h3>नया जमा / खर्चा जोड़ें</h3>
+            <select id="txType">
+                <option value="jama">➕ जमा राशि (चंदा / भजन भेंट / अन्य)</option>
+                <option value="kharcha">➖ खर्चा (वाद्य यंत्र / यात्रा / प्रसाद / अन्य)</option>
+            </select>
+            <input type="text" id="txDesc" placeholder="विवरण लिखें (जैसे: प्रोग्राम भेंट या ढोलक रिपेयर)">
+            <input type="number" id="txAmount" placeholder="राशि (₹ में)">
+            <div style="display: flex; gap: 8px;">
+                <input type="date" id="txDate">
+                <select id="txMonth">
+                    <option value="जनवरी">जनवरी</option><option value="फरवरी">फरवरी</option>
+                    <option value="मार्च">मार्च</option><option value="अप्रैल">अप्रैल</option>
+                    <option value="मई">मई</option><option value="जून">जून</option>
+                    <option value="जुलाई">जुलाई</option><option value="अगस्त">अगस्त</option>
+                    <option value="सितंबर">सितंबर</option><option value="अक्टूबर">अक्टूबर</option>
+                    <option value="नवंबर">नवंबर</option><option value="दिसंबर">दिसंबर</option>
+                </select>
+                <input type="number" id="txYear" value="2027" style="width: 100px;">
+            </div>
+            <button class="btn" onclick="addTransaction()">हिसाब में सेव करें</button>
+        </div>
+
+        <div class="card">
+            <h3>महीने व साल का विवरण</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>तारीख / महीना</th>
+                        <th>विवरण</th>
+                        <th>राशि</th>
+                        <th class="admin-only">एडमिन कंट्रोल</th>
+                    </tr>
+                </thead>
+                <tbody id="txList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. मासिक जमा -->
+    <div id="masik" class="section">
+        <div class="card admin-only">
+            <h3>सदस्य मासिक जमा एंट्री</h3>
+            <select id="masikMember">
+                <option value="">-- सदस्य चुनें --</option>
+            </select>
+            <div style="display: flex; gap: 8px;">
+                <select id="masikMonth">
+                    <option value="जनवरी">जनवरी</option><option value="फरवरी">फरवरी</option>
+                    <option value="मार्च">मार्च</option><option value="अप्रैल">अप्रैल</option>
+                    <option value="मई">मई</option><option value="जून">जून</option>
+                    <option value="जुलाई">जुलाई</option><option value="अगस्त">अगस्त</option>
+                    <option value="सितंबर">सितंबर</option><option value="अक्टूबर">अक्टूबर</option>
+                    <option value="नवंबर">नवंबर</option><option value="दिसंबर">दिसंबर</option>
+                </select>
+                <input type="number" id="masikYear" value="2027" style="width: 110px;">
+            </div>
+            <input type="date" id="masikDate">
+            <input type="number" id="masikAmount" placeholder="मासिक जमा राशि (₹)">
+            <button class="btn btn-green" onclick="addMasikJama()">मासिक जमा सेव करें</button>
+        </div>
+
+        <div class="card">
+            <h3>मासिक जमा रिकॉर्ड</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>सदस्य का नाम</th>
+                        <th>महीना / साल</th>
+                        <th>तारीख</th>
+                        <th>राशि</th>
+                        <th class="admin-only">एडमिन</th>
+                    </tr>
+                </thead>
+                <tbody id="masikList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. पूरे 11 सदस्यों की सूची + एडमिन पासवर्ड कंट्रोल -->
+    <div id="members" class="section">
+        <!-- केवल एडमिन को दिखेगा: सदस्य पासवर्ड बदलने का बॉक्स -->
+        <div class="card admin-only" style="border-left: 4px solid var(--blue);">
+            <h3>🔑 सदस्य लॉगिन पासवर्ड बदलें</h3>
+            <p style="font-size: 0.85rem; color: #555; margin-top:0;">वर्तमान सदस्य पासवर्ड: <strong id="currentMemberPinShow" style="color:var(--blue);">1111</strong></p>
+            <input type="text" id="newMemberPinInput" placeholder="नया सदस्य पासवर्ड लिखें (जैसे: 1234 या 5555)">
+            <button class="btn btn-blue-full" onclick="updateMemberPin()">नया सदस्य पासवर्ड सेव करें</button>
+        </div>
+
+        <div class="card">
+            <h3>मंडल के 11 पदाधिकारी एवं कलाकार</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>क्र.</th>
+                        <th>नाम व उपनाम</th>
+                        <th>पद / भूमिका</th>
+                    </tr>
+                </thead>
+                <tbody id="membersTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. फोटो गैलरी -->
+    <div id="gallery" class="section">
+        <div class="card admin-only">
+            <h3>कार्यक्रम की फोटो अपलोड करें</h3>
+            <input type="text" id="photoTitle" placeholder="फोटो का विवरण (जैसे: गणेश उत्सव भजन संध्या)">
+            <input type="date" id="photoDate">
+            <input type="file" id="photoInput" accept="image/*">
+            <button class="btn" onclick="uploadPhoto()">गैलरी में फोटो डालें</button>
+            <p id="uploadStatus" style="color: var(--primary); font-size: 0.85rem;"></p>
+        </div>
+
+        <div class="gallery-grid" id="photoGallery"></div>
+    </div>
+
+    <!-- 5. ठराव / आवेदन पत्र लेखन -->
+    <div id="thrav" class="section">
+        <div class="card">
+            <h3>ठराव / आवेदन पत्र तैयार करें</h3>
+            <select id="docType" onchange="generateLetter()">
+                <option value="thrav">📜 मंडल बैठक ठराव (प्रस्ताव)</option>
+                <option value="avedan">✉️ शासकीय / बैंक / कार्यक्रम आवेदन पत्र</option>
+            </select>
+            <input type="text" id="docSubject" placeholder="विषय (जैसे: बैंक खाता खोलने बाबत / भजन कार्यक्रम अनुमति)" oninput="generateLetter()">
+            <input type="text" id="docTo" placeholder="प्रति (केवल आवेदन के लिए, जैसे: माननीय शाखा प्रबंधक / तहसीलदार महोदय)" oninput="generateLetter()">
+            <input type="date" id="docDate" onchange="generateLetter()">
+            <textarea id="docBody" rows="5" placeholder="ठराव या आवेदन का मुख्य विवरण यहाँ लिखें..." oninput="generateLetter()"></textarea>
+            
+            <div id="printArea" class="letter-preview"></div>
+            <br>
+            <button class="btn" onclick="window.print()">🖨️ प्रिंट करें / PDF सेव करें</button>
+        </div>
     </div>
 </div>
 
 <!-- Firebase SDK & App Logic -->
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, updateDoc, setDoc, doc, query, orderBy } from "https://gstatic.com";
 
-    // ⚠️ यहाँ अपनी पूरी apiKey पेस्ट करें
+    // ⚠️ यहाँ अपनी असली पूरी apiKey पेस्ट करें (AIzaSy... वाली)
     const firebaseConfig = {
         apiKey: "यहाँ_अपनी_पूरा_apiKey_पेस्ट_करें",
         authDomain: "firebaseapp.com",
@@ -325,7 +409,54 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // पूरे 11 सदस्यों की सूची
+    // एडमिन पिन 2027 और लाइव सदस्य पिन
+    const ADMIN_PIN = "2027";
+    window.currentMemberPin = "1111"; // डिफ़ॉल्ट सदस्य पिन
+
+    // डेटाबेस से लाइव सदस्य पिन पढ़ें
+    onSnapshot(doc(db, "settings", "security"), (docSnap) => {
+        if (docSnap.exists() && docSnap.data().memberPin) {
+            window.currentMemberPin = docSnap.data().memberPin;
+            const pinDisplay = document.getElementById('currentMemberPinShow');
+            if (pinDisplay) pinDisplay.innerText = window.currentMemberPin;
+        }
+    });
+
+    // एडमिन द्वारा नया सदस्य पिन सेव करने का फंक्शन
+    window.updateMemberPin = async function() {
+        const newPin = document.getElementById('newMemberPinInput').value.trim();
+        if (!newPin || newPin.length < 4) return alert("कृपया कम से कम 4 अंकों का नया पासवर्ड लिखें!");
+        if (newPin === ADMIN_PIN) return alert("सदस्य पासवर्ड और एडमिन पासवर्ड (2027) एक जैसा नहीं रख सकते!");
+
+        try {
+            await setDoc(doc(db, "settings", "security"), { memberPin: newPin });
+            document.getElementById('newMemberPinInput').value = "";
+            alert("✅ नया सदस्य पासवर्ड '" + newPin + "' सेव हो गया है! अब सभी सदस्य इसी नए पासवर्ड से ऐप खोल पाएंगे।");
+        } catch (err) {
+            alert("❌ त्रुटि: " + err.message);
+        }
+    };
+
+    // लॉगिन फंक्शन
+    window.handleLogin = function() {
+        const pin = document.getElementById('loginPinInput').value.trim();
+        const selectedName = document.getElementById('loginMemberSelect').value;
+
+        if (pin === ADMIN_PIN) {
+            document.body.classList.add('is-admin');
+            document.getElementById('userBadge').innerText = `🔓 एडमिन मोड (${selectedName})`;
+            document.getElementById('userBadge').style.background = "#2e7d32";
+            showApp();
+        } else if (pin === window.currentMemberPin) {
+            document.body.classList.remove('is-admin');
+            document.getElementById('userBadge').innerText = `👤 ${selectedName} (सिर्फ देखने हेतु)`;
+            document.getElementById('userBadge').style.background = "rgba(0,0,0,0.25)";
+            showApp();
+        } else {
+            alert("❌ गलत पासवर्ड! कृपया सही सदस्य या एडमिन पासवर्ड दर्ज करें।");
+        }
+    };
+
     const membersData = [
         { name: "कुंजीलाल सावलकर", role: "अध्यक्ष / गायक" },
         { name: "दयाराम मावस्कर", role: "उपाध्यक्ष" },
@@ -340,22 +471,22 @@
         { name: "सुधीर बेठेकर", role: "सदस्य / कलाकार" }
     ];
 
-    // सदस्यों की टेबल और ड्रॉपडाउन भरें
     const membersTable = document.getElementById('membersTable');
     const masikMember = document.getElementById('masikMember');
+    const loginMemberSelect = document.getElementById('loginMemberSelect');
+
     membersData.forEach((m, index) => {
         membersTable.innerHTML += `<tr><td>${index + 1}</td><td><strong>${m.name}</strong></td><td>${m.role}</td></tr>`;
         masikMember.innerHTML += `<option value="${m.name}">${index + 1}. ${m.name}</option>`;
+        loginMemberSelect.innerHTML += `<option value="${m.name}">${index + 1}. ${m.name}</option>`;
     });
 
-    // आज की तारीख सेट करें
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('txDate').value = today;
     document.getElementById('masikDate').value = today;
     document.getElementById('photoDate').value = today;
     document.getElementById('docDate').value = today;
 
-    // 1. हिसाब-किताब सेव करें
     window.addTransaction = async function() {
         const type = document.getElementById('txType').value;
         const desc = document.getElementById('txDesc').value;
@@ -366,14 +497,18 @@
 
         if (!desc || !amount) return alert("कृपया विवरण और राशि भरें!");
 
-        await addDoc(collection(db, "transactions"), {
-            type, desc, amount, date, month, year, createdAt: Date.now()
-        });
-        document.getElementById('txDesc').value = "";
-        document.getElementById('txAmount').value = "";
+        try {
+            await addDoc(collection(db, "transactions"), {
+                type, desc, amount, date, month, year, createdAt: Date.now()
+            });
+            document.getElementById('txDesc').value = "";
+            document.getElementById('txAmount').value = "";
+            alert("✅ सफलतापूर्वक सेव हो गया!");
+        } catch (err) {
+            alert("❌ त्रुटि: " + err.message);
+        }
     };
 
-    // लाइव हिसाब-किताब दिखाएं
     onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snapshot) => {
         let jama = 0, kharcha = 0;
         const txList = document.getElementById('txList');
@@ -391,7 +526,10 @@
                     <td>${d.date}<br><small>${d.month} ${d.year}</small></td>
                     <td>${d.desc}</td>
                     <td style="color:${color}; font-weight:bold;">${sign} ₹${d.amount}</td>
-                    <td><button class="btn btn-red" onclick="deleteTx('${docSnap.id}')">X</button></td>
+                    <td class="admin-only">
+                        <button class="btn-sm btn-blue" onclick="editTx('${docSnap.id}', '${d.desc}', ${d.amount})">✏️ बदलें</button>
+                        <button class="btn-sm btn-red" onclick="deleteTx('${docSnap.id}')">🗑️ हटाएं</button>
+                    </td>
                 </tr>`;
         });
 
@@ -400,13 +538,24 @@
         document.getElementById('netBalance').innerText = "₹ " + (jama - kharcha);
     });
 
+    window.editTx = async function(id, oldDesc, oldAmount) {
+        const newDesc = prompt("नया विवरण लिखें:", oldDesc);
+        if (newDesc === null) return;
+        const newAmount = prompt("नई राशि (₹) लिखें:", oldAmount);
+        if (newAmount === null || isNaN(newAmount) || Number(newAmount) <= 0) return alert("सही राशि डालें!");
+
+        await updateDoc(doc(db, "transactions", id), {
+            desc: newDesc,
+            amount: Number(newAmount)
+        });
+    };
+
     window.deleteTx = async function(id) {
-        if (confirm("क्या आप यह एंट्री हटाना चाहते हैं?")) {
+        if (confirm("क्या आप वाकई यह एंट्री डिलीट करना चाहते हैं?")) {
             await deleteDoc(doc(db, "transactions", id));
         }
     };
 
-    // 2. मासिक जमा सेव करें
     window.addMasikJama = async function() {
         const member = document.getElementById('masikMember').value;
         const month = document.getElementById('masikMonth').value;
@@ -416,15 +565,18 @@
 
         if (!member || !amount) return alert("कृपया सदस्य और राशि चुनें!");
 
-        await addDoc(collection(db, "masik_jama"), {
-            member, month, year, date, amount, createdAt: Date.now()
-        });
-        // कुल हिसाब में भी जोड़ें
-        await addDoc(collection(db, "transactions"), {
-            type: "jama", desc: `मासिक जमा - ${member} (${month} ${year})`, amount, date, month, year, createdAt: Date.now()
-        });
-        document.getElementById('masikAmount').value = "";
-        alert("मासिक जमा सफलतापूर्वक दर्ज हो गई!");
+        try {
+            await addDoc(collection(db, "masik_jama"), {
+                member, month, year, date, amount, createdAt: Date.now()
+            });
+            await addDoc(collection(db, "transactions"), {
+                type: "jama", desc: `मासिक जमा - ${member} (${month} ${year})`, amount, date, month, year, createdAt: Date.now()
+            });
+            document.getElementById('masikAmount').value = "";
+            alert("✅ मासिक जमा सफलतापूर्वक दर्ज हो गई!");
+        } catch (err) {
+            alert("❌ त्रुटि: " + err.message);
+        }
     };
 
     onSnapshot(query(collection(db, "masik_jama"), orderBy("createdAt", "desc")), (snapshot) => {
@@ -432,11 +584,32 @@
         masikList.innerHTML = "";
         snapshot.forEach((docSnap) => {
             const d = docSnap.data();
-            masikList.innerHTML += `<tr><td>${d.member}</td><td>${d.month} ${d.year}</td><td>${d.date}</td><td style="color:var(--green); font-weight:bold;">₹${d.amount}</td></tr>`;
+            masikList.innerHTML += `
+                <tr>
+                    <td>${d.member}</td>
+                    <td>${d.month} ${d.year}</td>
+                    <td>${d.date}</td>
+                    <td style="color:var(--green); font-weight:bold;">₹${d.amount}</td>
+                    <td class="admin-only">
+                        <button class="btn-sm btn-blue" onclick="editMasik('${docSnap.id}', ${d.amount})">✏️</button>
+                        <button class="btn-sm btn-red" onclick="deleteMasik('${docSnap.id}')">🗑️</button>
+                    </td>
+                </tr>`;
         });
     });
 
-    // 3. फोटो गैलरी (Image Compression के साथ ताकि सभी को तुरंत दिखे)
+    window.editMasik = async function(id, oldAmount) {
+        const newAmount = prompt("मासिक जमा की नई राशि (₹) डालें:", oldAmount);
+        if (newAmount === null || isNaN(newAmount) || Number(newAmount) <= 0) return;
+        await updateDoc(doc(db, "masik_jama", id), { amount: Number(newAmount) });
+    };
+
+    window.deleteMasik = async function(id) {
+        if (confirm("क्या आप यह मासिक जमा एंट्री हटाना चाहते हैं?")) {
+            await deleteDoc(doc(db, "masik_jama", id));
+        }
+    };
+
     window.uploadPhoto = function() {
         const file = document.getElementById('photoInput').files[0];
         const title = document.getElementById('photoTitle').value || "भजन मंडल कार्यक्रम";
@@ -457,12 +630,16 @@
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
 
-                await addDoc(collection(db, "gallery"), {
-                    title, date, image: compressedBase64, createdAt: Date.now()
-                });
-                document.getElementById('uploadStatus').innerText = "फोटो सफलतापूर्वक जुड़ गई!";
-                document.getElementById('photoTitle').value = "";
-                document.getElementById('photoInput').value = "";
+                try {
+                    await addDoc(collection(db, "gallery"), {
+                        title, date, image: compressedBase64, createdAt: Date.now()
+                    });
+                    document.getElementById('uploadStatus').innerText = "✅ फोटो सफलतापूर्वक जुड़ गई!";
+                    document.getElementById('photoTitle').value = "";
+                    document.getElementById('photoInput').value = "";
+                } catch (err) {
+                    alert("❌ त्रुटि: " + err.message);
+                }
             };
             img.src = event.target.result;
         };
@@ -478,11 +655,17 @@
                 <div class="photo-item">
                     <img src="${d.image}" alt="Photo">
                     <p><strong>${d.title}</strong><br>${d.date}</p>
+                    <button class="btn-sm btn-red admin-only" onclick="deletePhoto('${docSnap.id}')">🗑️ फोटो हटाएं</button>
                 </div>`;
         });
     });
 
-    // 4. ठराव और आवेदन पत्र जनरेटर
+    window.deletePhoto = async function(id) {
+        if (confirm("क्या आप यह फोटो हटाना चाहते हैं?")) {
+            await deleteDoc(doc(db, "gallery", id));
+        }
+    };
+
     window.generateLetter = function() {
         const type = document.getElementById('docType').value;
         const subject = document.getElementById('docSubject').value || "[विषय यहाँ दिखेगा]";
@@ -542,6 +725,18 @@ ${body}
 </script>
 
 <script>
+    function showApp() {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('loginPinInput').value = '';
+    }
+
+    function logoutApp() {
+        document.body.classList.remove('is-admin');
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+    }
+
     function openTab(tabId, btn) {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
