@@ -12,8 +12,8 @@
         
         /* लॉगिन स्क्रीन */
         #login-box { max-width: 350px; margin: 40px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
-        input, textarea, select { width: 90%; padding: 10px; margin: 8px 0; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-        button { background: #e65100; color: white; border: none; padding: 12px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 90%; font-weight: bold; margin-top: 5px; }
+        input, textarea, select { width: 92%; padding: 10px; margin: 8px 0; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #e65100; color: white; border: none; padding: 12px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 92%; font-weight: bold; margin-top: 5px; }
         button:active { background: #bf360c; }
         
         /* मुख्य ऐप स्क्रीन */
@@ -26,9 +26,15 @@
         .hisab-row { display: flex; justify-content: space-between; font-size: 16px; margin: 6px 0; }
         .logout-btn { background: #555; margin-top: 15px; width: 100%; }
         .save-btn { background: #2e7d32; width: 100%; }
-        .del-btn { background: #c62828; padding: 4px 8px; font-size: 12px; width: auto; margin-left: 8px; }
+        .del-btn { background: #c62828; padding: 4px 8px; font-size: 12px; width: auto; margin-left: 8px; border-radius: 4px; }
         ul { padding-left: 20px; margin: 5px 0; }
         li { margin-bottom: 8px; }
+
+        /* फोटो गैलरी */
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        .photo-item { background: #fafafa; border: 1px solid #ddd; border-radius: 6px; padding: 6px; text-align: center; }
+        .photo-item img { width: 100%; height: 130px; object-fit: cover; border-radius: 4px; }
+        .photo-caption { font-size: 13px; margin: 5px 0; color: #444; }
     </style>
 </head>
 <body>
@@ -88,6 +94,21 @@
         </div>
     </div>
 
+    <!-- फोटो गैलरी -->
+    <div class="card">
+        <h3>📸 फोटो गैलरी</h3>
+        <div id="gallery-list" class="gallery-grid">
+            <p style="font-size: 14px; color: #666;">फोटो लोड हो रही हैं...</p>
+        </div>
+
+        <div class="admin-panel">
+            <h4>🖼️ नई फोटो अपलोड करें (Admin)</h4>
+            <input type="file" id="photo-file" accept="image/*">
+            <input type="text" id="photo-caption" placeholder="फोटो के बारे में लिखें (जैसे: कोजागिरी भजन)">
+            <button class="save-btn" id="upload-btn" onclick="uploadPhoto()">फोटो जोड़ें</button>
+        </div>
+    </div>
+
     <!-- मंडल सदस्य -->
     <div class="card">
         <h3>👥 मंडल सदस्य व पदाधिकारी</h3>
@@ -103,14 +124,14 @@
     <button class="logout-btn" onclick="closeApp()">बाहर निकलें (Logout)</button>
 </div>
 
-<!-- Firebase SDK -->
+<!-- Firebase SDK (सही वर्किंग लिंक) -->
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc, query, orderBy } from "https://gstatic.com";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBf1_S4rMlDaMZFMHXPgWPxARK84qS-zSo",
-        authDomain: "shri-ganesh-bhajan-mandal.firebaseapp.com",
+        authDomain: "firebaseapp.com",
         projectId: "shri-ganesh-bhajan-mandal",
         storageBucket: "shri-ganesh-bhajan-mandal.firebasestorage.app",
         messagingSenderId: "203904787815",
@@ -131,7 +152,6 @@
         }
     });
 
-    // सूचना सेव करना
     window.saveNotice = async function() {
         const text = document.getElementById("new-notice").value.trim();
         if (!text) return alert("कृपया सूचना लिखें!");
@@ -140,7 +160,7 @@
             document.getElementById("new-notice").value = "";
             alert("✅ नई सूचना सेव हो गई!");
         } catch (e) {
-            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+            alert("❌ एरर: " + e.message);
         }
     };
 
@@ -167,7 +187,6 @@
         document.getElementById("total-shesh").innerText = jama - kharch;
     });
 
-    // नया हिसाब जोड़ना
     window.addHisab = async function() {
         const type = document.getElementById("hisab-type").value;
         const desc = document.getElementById("hisab-desc").value.trim();
@@ -185,11 +204,77 @@
             document.getElementById("hisab-amount").value = "";
             alert("✅ हिसाब जुड़ गया!");
         } catch (e) {
-            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+            alert("❌ एरर: " + e.message);
         }
     };
 
-    // 3. लाइव सदस्य सूची पढ़ना
+    // 3. लाइव फोटो गैलरी
+    const qPhotos = query(collection(db, "photos"), orderBy("time", "desc"));
+    onSnapshot(qPhotos, (snapshot) => {
+        const grid = document.getElementById("gallery-list");
+        grid.innerHTML = "";
+        if (snapshot.empty) {
+            grid.innerHTML = "<p style='font-size:14px; color:#666;'>अभी कोई फोटो नहीं है।</p>";
+            return;
+        }
+        snapshot.forEach((docItem) => {
+            const d = docItem.data();
+            const delBtn = window.isAdmin ? `<button class="del-btn" onclick="deleteItem('photos', '${docItem.id}')">हटाएं</button>` : "";
+            grid.innerHTML += `
+                <div class="photo-item">
+                    <img src="${d.img}" alt="फोटो">
+                    <div class="photo-caption">${d.caption || ""}</div>
+                    ${delBtn}
+                </div>
+            `;
+        });
+    });
+
+    // फोटो को छोटा (Compress) करके अपलोड करना
+    window.uploadPhoto = function() {
+        const fileInput = document.getElementById("photo-file");
+        const caption = document.getElementById("photo-caption").value.trim();
+        const btn = document.getElementById("upload-btn");
+
+        if (!fileInput.files || !fileInput.files[0]) return alert("कृपया पहले कोई फोटो चुनें!");
+        btn.innerText = "अपलोड हो रहा है...";
+        btn.disabled = true;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = new Image();
+            img.onload = async function() {
+                const canvas = document.createElement("canvas");
+                const maxW = 500;
+                const scale = maxW / img.width;
+                canvas.width = maxW;
+                canvas.height = img.height * scale;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const compressedBase64 = canvas.toDataURL("image/jpeg", 0.6);
+
+                try {
+                    await addDoc(collection(db, "photos"), {
+                        img: compressedBase64,
+                        caption: caption,
+                        time: Date.now()
+                    });
+                    fileInput.value = "";
+                    document.getElementById("photo-caption").value = "";
+                    alert("✅ फोटो गैलरी में जुड़ गई!");
+                } catch (e) {
+                    alert("❌ एरर: " + e.message);
+                } finally {
+                    btn.innerText = "फोटो जोड़ें";
+                    btn.disabled = false;
+                }
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    };
+
+    // 4. लाइव सदस्य सूची पढ़ना
     const qMembers = query(collection(db, "members"), orderBy("time", "asc"));
     onSnapshot(qMembers, (snapshot) => {
         const list = document.getElementById("member-list");
@@ -203,7 +288,6 @@
         });
     });
 
-    // नया सदस्य जोड़ना
     window.addMember = async function() {
         const name = document.getElementById("member-name").value.trim();
         if (!name) return alert("सदस्य का नाम लिखें!");
@@ -212,11 +296,10 @@
             document.getElementById("member-name").value = "";
             alert("✅ सदस्य का नाम जुड़ गया!");
         } catch (e) {
-            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+            alert("❌ एरर: " + e.message);
         }
     };
 
-    // आइटम हटाना
     window.deleteItem = async function(colName, id) {
         if (confirm("क्या आप इसे हटाना चाहते हैं?")) {
             await deleteDoc(doc(db, colName, id));
