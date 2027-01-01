@@ -11,17 +11,24 @@
         header p { margin: 5px 0 0; font-size: 14px; }
         
         /* लॉगिन स्क्रीन */
-        #login-box { max-width: 350px; margin: 50px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
-        input { width: 85%; padding: 12px; margin: 10px 0; font-size: 18px; text-align: center; border: 1px solid #ccc; border-radius: 5px; }
-        button { background: #e65100; color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 92%; font-weight: bold; }
+        #login-box { max-width: 350px; margin: 40px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+        input, textarea, select { width: 90%; padding: 10px; margin: 8px 0; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #e65100; color: white; border: none; padding: 12px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 90%; font-weight: bold; margin-top: 5px; }
         button:active { background: #bf360c; }
         
         /* मुख्य ऐप स्क्रीन */
         #app-box { display: none; padding: 15px; max-width: 600px; margin: auto; }
         .card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 5px solid #e65100; }
-        .card h3 { margin-top: 0; color: #e65100; }
-        .badge { background: #2e7d32; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
-        .logout-btn { background: #555; margin-top: 20px; }
+        .card h3 { margin-top: 0; color: #e65100; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .badge { background: #2e7d32; color: white; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; }
+        .admin-panel { display: none; background: #fff3e0; padding: 12px; border-radius: 6px; margin-top: 12px; border: 1px dashed #e65100; }
+        .admin-panel h4 { margin: 0 0 8px 0; color: #bf360c; font-size: 15px; }
+        .hisab-row { display: flex; justify-content: space-between; font-size: 16px; margin: 6px 0; }
+        .logout-btn { background: #555; margin-top: 15px; width: 100%; }
+        .save-btn { background: #2e7d32; width: 100%; }
+        .del-btn { background: #c62828; padding: 4px 8px; font-size: 12px; width: auto; margin-left: 8px; }
+        ul { padding-left: 20px; margin: 5px 0; }
+        li { margin-bottom: 8px; }
     </style>
 </head>
 <body>
@@ -35,58 +42,207 @@
 <div id="login-box">
     <h3>ऐप खोलने के लिए पिन डालें</h3>
     <p style="font-size: 13px; color: #666;">सदस्य पिन: <b>1111</b> | एडमिन पिन: <b>2027</b></p>
-    <input type="number" id="pin-input" placeholder="पिन यहाँ लिखें">
+    <input type="number" id="pin-input" placeholder="पिन यहाँ लिखें" style="text-align: center; font-size: 18px;">
     <button onclick="openApp()">ऐप खोलें (Login)</button>
     <p id="error-msg" style="color: red; font-size: 14px; display: none;">❌ गलत पिन! कृपया 1111 या 2027 डालें।</p>
 </div>
 
-<!-- 2. मुख्य ऐप (लॉगिन के बाद दिखेगा) -->
+<!-- 2. मुख्य ऐप -->
 <div id="app-box">
     <div style="text-align: right; margin-bottom: 10px;">
-        <span id="role-badge" class="badge">सदस्य लॉगिन</span>
+        <span id="role-badge" class="badge">सदस्य मोड</span>
     </div>
 
+    <!-- सूचना बोर्ड -->
     <div class="card">
         <h3>📢 सूचना बोर्ड</h3>
-        <p>अगला भजन कार्यक्रम रविवार शाम 7:00 बजे हनुमान मंदिर चौक पर रखा गया है। सभी सदस्य समय पर उपस्थित रहें।</p>
-    </div>
-
-    <div class="card">
-        <h3>💰 मंडल हिसाब-किताब</h3>
-        <p><b>कुल जमा राशि:</b> ₹ 15,500</p>
-        <p><b>कुल खर्च:</b> ₹ 3,200</p>
-        <p><b>शेष बची राशि:</b> ₹ 12,300</p>
-        <div id="admin-tools" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc;">
-            <p style="color: #d84315; font-size: 13px;"><b>एडमिन सुविधा:</b> आप एडमिन पिन से जुड़े हैं।</p>
+        <p id="notice-text" style="font-size: 16px; line-height: 1.5;">लोड हो रहा है...</p>
+        
+        <div class="admin-panel">
+            <h4>✏️ नई सूचना लिखें (Admin)</h4>
+            <textarea id="new-notice" rows="3" placeholder="यहाँ नई सूचना लिखें..."></textarea>
+            <button class="save-btn" onclick="saveNotice()">सूचना सेव करें</button>
         </div>
     </div>
 
+    <!-- हिसाब-किताब -->
     <div class="card">
-        <h3>👥 मंडल सदस्य</h3>
-        <p>1. अध्यक्ष - श्री ...</p>
-        <p>2. उपाध्यक्ष - श्री ...</p>
-        <p>3. कोषाध्यक्ष - श्री ...</p>
+        <h3>💰 मंडल हिसाब-किताब</h3>
+        <div class="hisab-row"><span>कुल जमा राशि:</span> <b style="color: green;">₹ <span id="total-jama">0</span></b></div>
+        <div class="hisab-row"><span>कुल खर्च राशि:</span> <b style="color: red;">₹ <span id="total-kharch">0</span></b></div>
+        <hr>
+        <div class="hisab-row" style="font-size: 18px;"><span>शेष बची राशि:</span> <b>₹ <span id="total-shesh">0</span></b></div>
+
+        <h4 style="margin: 15px 0 5px; font-size: 14px; color: #555;">हाल के लेन-देन:</h4>
+        <ul id="hisab-list" style="font-size: 14px;"></ul>
+
+        <div class="admin-panel">
+            <h4>➕ नया हिसाब जोड़ें (Admin)</h4>
+            <select id="hisab-type">
+                <option value="jama">जमा (+)</option>
+                <option value="kharch">खर्च (-)</option>
+            </select>
+            <input type="text" id="hisab-desc" placeholder="विवरण (जैसे: चंदा या साउंड खर्च)">
+            <input type="number" id="hisab-amount" placeholder="राशि (₹ में)">
+            <button class="save-btn" onclick="addHisab()">हिसाब जोड़ें</button>
+        </div>
+    </div>
+
+    <!-- मंडल सदस्य -->
+    <div class="card">
+        <h3>👥 मंडल सदस्य व पदाधिकारी</h3>
+        <ul id="member-list" style="font-size: 16px;"></ul>
+
+        <div class="admin-panel">
+            <h4>👤 नया सदस्य जोड़ें (Admin)</h4>
+            <input type="text" id="member-name" placeholder="पद और नाम (जैसे: अध्यक्ष - श्री रामलाल)">
+            <button class="save-btn" onclick="addMember()">सदस्य जोड़ें</button>
+        </div>
     </div>
 
     <button class="logout-btn" onclick="closeApp()">बाहर निकलें (Logout)</button>
 </div>
 
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc, query, orderBy } from "https://gstatic.com";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBf1_S4rMlDaMZFMHXPgWPxARK84qS-zSo",
+        authDomain: "shri-ganesh-bhajan-mandal.firebaseapp.com",
+        projectId: "shri-ganesh-bhajan-mandal",
+        storageBucket: "shri-ganesh-bhajan-mandal.firebasestorage.app",
+        messagingSenderId: "203904787815",
+        appId: "1:203904787815:web:5fc98a00c8c346b2b57bc2",
+        measurementId: "G-K3PMLBEV9Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.isAdmin = false;
+
+    // 1. लाइव सूचना पढ़ना
+    onSnapshot(doc(db, "mandal_data", "notice"), (docSnap) => {
+        if (docSnap.exists()) {
+            document.getElementById("notice-text").innerText = docSnap.data().text;
+        } else {
+            document.getElementById("notice-text").innerText = "अगला भजन कार्यक्रम रविवार शाम 7:00 बजे रखा गया है।";
+        }
+    });
+
+    // सूचना सेव करना
+    window.saveNotice = async function() {
+        const text = document.getElementById("new-notice").value.trim();
+        if (!text) return alert("कृपया सूचना लिखें!");
+        try {
+            await setDoc(doc(db, "mandal_data", "notice"), { text: text });
+            document.getElementById("new-notice").value = "";
+            alert("✅ नई सूचना सेव हो गई!");
+        } catch (e) {
+            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+        }
+    };
+
+    // 2. लाइव हिसाब-किताब पढ़ना
+    const qHisab = query(collection(db, "hisab"), orderBy("time", "desc"));
+    onSnapshot(qHisab, (snapshot) => {
+        let jama = 0, kharch = 0;
+        const list = document.getElementById("hisab-list");
+        list.innerHTML = "";
+
+        snapshot.forEach((docItem) => {
+            const d = docItem.data();
+            const amt = Number(d.amount) || 0;
+            if (d.type === "jama") jama += amt;
+            else kharch += amt;
+
+            const sign = d.type === "jama" ? "🟢 +" : "🔴 -";
+            const delBtn = window.isAdmin ? `<button class="del-btn" onclick="deleteItem('hisab', '${docItem.id}')">हटाएं</button>` : "";
+            list.innerHTML += `<li>${sign} ₹${amt} - ${d.desc} ${delBtn}</li>`;
+        });
+
+        document.getElementById("total-jama").innerText = jama;
+        document.getElementById("total-kharch").innerText = kharch;
+        document.getElementById("total-shesh").innerText = jama - kharch;
+    });
+
+    // नया हिसाब जोड़ना
+    window.addHisab = async function() {
+        const type = document.getElementById("hisab-type").value;
+        const desc = document.getElementById("hisab-desc").value.trim();
+        const amount = document.getElementById("hisab-amount").value;
+        if (!desc || !amount) return alert("विवरण और राशि दोनों भरें!");
+
+        try {
+            await addDoc(collection(db, "hisab"), {
+                type: type,
+                desc: desc,
+                amount: Number(amount),
+                time: Date.now()
+            });
+            document.getElementById("hisab-desc").value = "";
+            document.getElementById("hisab-amount").value = "";
+            alert("✅ हिसाब जुड़ गया!");
+        } catch (e) {
+            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+        }
+    };
+
+    // 3. लाइव सदस्य सूची पढ़ना
+    const qMembers = query(collection(db, "members"), orderBy("time", "asc"));
+    onSnapshot(qMembers, (snapshot) => {
+        const list = document.getElementById("member-list");
+        list.innerHTML = "";
+        if (snapshot.empty) {
+            list.innerHTML = "<li>अभी कोई सदस्य नहीं जोड़ा गया है।</li>";
+        }
+        snapshot.forEach((docItem) => {
+            const delBtn = window.isAdmin ? `<button class="del-btn" onclick="deleteItem('members', '${docItem.id}')">हटाएं</button>` : "";
+            list.innerHTML += `<li>${docItem.data().name} ${delBtn}</li>`;
+        });
+    });
+
+    // नया सदस्य जोड़ना
+    window.addMember = async function() {
+        const name = document.getElementById("member-name").value.trim();
+        if (!name) return alert("सदस्य का नाम लिखें!");
+        try {
+            await addDoc(collection(db, "members"), { name: name, time: Date.now() });
+            document.getElementById("member-name").value = "";
+            alert("✅ सदस्य का नाम जुड़ गया!");
+        } catch (e) {
+            alert("❌ सेव नहीं हुआ! कृपया Firebase Firestore Rules चेक करें।");
+        }
+    };
+
+    // आइटम हटाना
+    window.deleteItem = async function(colName, id) {
+        if (confirm("क्या आप इसे हटाना चाहते हैं?")) {
+            await deleteDoc(doc(db, colName, id));
+        }
+    };
+</script>
+
 <script>
     function openApp() {
         var pin = document.getElementById("pin-input").value.trim();
         var errorMsg = document.getElementById("error-msg");
+        var adminPanels = document.querySelectorAll(".admin-panel");
 
         if (pin === "1111") {
+            window.isAdmin = false;
             document.getElementById("login-box").style.display = "none";
             document.getElementById("app-box").style.display = "block";
             document.getElementById("role-badge").innerText = "सदस्य मोड";
-            document.getElementById("admin-tools").style.display = "none";
+            adminPanels.forEach(p => p.style.display = "none");
             errorMsg.style.display = "none";
         } else if (pin === "2027") {
+            window.isAdmin = true;
             document.getElementById("login-box").style.display = "none";
             document.getElementById("app-box").style.display = "block";
             document.getElementById("role-badge").innerText = "एडमिन मोड (Admin)";
-            document.getElementById("admin-tools").style.display = "block";
+            adminPanels.forEach(p => p.style.display = "block");
             errorMsg.style.display = "none";
         } else {
             errorMsg.style.display = "block";
