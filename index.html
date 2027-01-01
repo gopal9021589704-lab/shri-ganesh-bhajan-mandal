@@ -55,7 +55,8 @@
 
 <!-- 2. मुख्य ऐप -->
 <div id="app-box">
-    <div style="text-align: right; margin-bottom: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span id="db-status" style="font-size: 12px; color: #e65100; font-weight: bold;">⏳ डेटाबेस जुड़ रहा है...</span>
         <span id="role-badge" class="badge">सदस्य मोड</span>
     </div>
 
@@ -88,7 +89,7 @@
                 <option value="jama">जमा (+)</option>
                 <option value="kharch">खर्च (-)</option>
             </select>
-            <input type="text" id="hisab-desc" placeholder="विवरण (जैसे: चंदा या साउंड खर्च)">
+            <input type="text" id="hisab-desc" placeholder="विवरण (जैसे: मासिक चंदा या साउंड खर्च)">
             <input type="number" id="hisab-amount" placeholder="राशि (₹ में)">
             <button class="save-btn" onclick="addHisab()">हिसाब जोड़ें</button>
         </div>
@@ -124,7 +125,7 @@
     <button class="logout-btn" onclick="closeApp()">बाहर निकलें (Logout)</button>
 </div>
 
-<!-- Firebase SDK (सही वर्किंग लिंक) -->
+<!-- Firebase SDK (पूरा और सही वर्किंग URL) -->
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc, query, orderBy } from "https://gstatic.com";
@@ -145,11 +146,16 @@
 
     // 1. लाइव सूचना पढ़ना
     onSnapshot(doc(db, "mandal_data", "notice"), (docSnap) => {
+        document.getElementById("db-status").innerText = "🟢 ऑनलाइन जुड़ा हुआ";
+        document.getElementById("db-status").style.color = "green";
         if (docSnap.exists()) {
             document.getElementById("notice-text").innerText = docSnap.data().text;
         } else {
             document.getElementById("notice-text").innerText = "अगला भजन कार्यक्रम रविवार शाम 7:00 बजे रखा गया है।";
         }
+    }, (error) => {
+        document.getElementById("db-status").innerText = "🔴 कनेक्शन एरर: " + error.code;
+        document.getElementById("db-status").style.color = "red";
     });
 
     window.saveNotice = async function() {
@@ -160,7 +166,7 @@
             document.getElementById("new-notice").value = "";
             alert("✅ नई सूचना सेव हो गई!");
         } catch (e) {
-            alert("❌ एरर: " + e.message);
+            alert("❌ सेव नहीं हुआ! कारण: " + e.message);
         }
     };
 
@@ -204,7 +210,7 @@
             document.getElementById("hisab-amount").value = "";
             alert("✅ हिसाब जुड़ गया!");
         } catch (e) {
-            alert("❌ एरर: " + e.message);
+            alert("❌ सेव नहीं हुआ! कारण: " + e.message);
         }
     };
 
@@ -263,7 +269,7 @@
                     document.getElementById("photo-caption").value = "";
                     alert("✅ फोटो गैलरी में जुड़ गई!");
                 } catch (e) {
-                    alert("❌ एरर: " + e.message);
+                    alert("❌ फोटो सेव नहीं हुई! कारण: " + e.message);
                 } finally {
                     btn.innerText = "फोटो जोड़ें";
                     btn.disabled = false;
@@ -296,7 +302,7 @@
             document.getElementById("member-name").value = "";
             alert("✅ सदस्य का नाम जुड़ गया!");
         } catch (e) {
-            alert("❌ एरर: " + e.message);
+            alert("❌ सेव नहीं हुआ! कारण: " + e.message);
         }
     };
 
