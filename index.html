@@ -27,8 +27,10 @@
         .logout-btn { background: #555; margin-top: 15px; width: 100%; }
         .save-btn { background: #2e7d32; width: 100%; }
         .del-btn { background: #c62828; padding: 4px 8px; font-size: 12px; width: auto; margin-left: 8px; border-radius: 4px; }
-        ul { padding-left: 20px; margin: 5px 0; }
+        ul, ol { padding-left: 20px; margin: 5px 0; }
         li { margin-bottom: 8px; }
+        .pad-box { background: #fff3e0; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 4px solid #d84315; }
+        .pad-box p { margin: 6px 0; font-size: 16px; }
 
         /* फोटो गैलरी */
         .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
@@ -41,16 +43,16 @@
 
 <header>
     <h1>🚩 श्री गणेश भजन मंडल 🚩</h1>
-    <p>ग्राम - सोसोखेड़ा, ता. धारणी</p>
+    <p>ग्राम - सोसोखेड़ा, ता. धारणी, जि. अमरावती (पंजी. क्र. Maha/44/26)</p>
 </header>
 
 <!-- 1. पिन लॉगिन बॉक्स -->
 <div id="login-box">
-    <h3>ऐप खोलने के लिए पिन डालें</h3>
-    <p style="font-size: 13px; color: #666;">सदस्य पिन: <b>1111</b> | एडमिन पिन: <b>2027</b></p>
-    <input type="number" id="pin-input" placeholder="पिन यहाँ लिखें" style="text-align: center; font-size: 18px;">
+    <h3>ऐप खोलने के लिए गुप्त पिन डालें</h3>
+    <p style="font-size: 13px; color: #666;">सदस्य या एडमिन पिन दर्ज करें</p>
+    <input type="password" inputmode="numeric" id="pin-input" placeholder="पिन यहाँ लिखें" style="text-align: center; font-size: 18px;">
     <button onclick="openApp()">ऐप खोलें (Login)</button>
-    <p id="error-msg" style="color: red; font-size: 14px; display: none;">❌ गलत पिन! कृपया 1111 या 2027 डालें।</p>
+    <p id="error-msg" style="color: red; font-size: 14px; display: none;">❌ गलत पिन! कृपया सही पिन डालें।</p>
 </div>
 
 <!-- 2. मुख्य ऐप -->
@@ -110,22 +112,49 @@
         </div>
     </div>
 
-    <!-- मंडल सदस्य -->
+    <!-- मंडल पदाधिकारी व सदस्य -->
     <div class="card">
-        <h3>👥 मंडल सदस्य व पदाधिकारी</h3>
-        <ul id="member-list" style="font-size: 16px;"></ul>
+        <h3>👥 मंडल पदाधिकारी व सदस्य</h3>
+        
+        <div class="pad-box">
+            <p><b>🔸 अध्यक्ष:</b> श्री कुंजीलाल सावलकर</p>
+            <p><b>🔸 उपाध्यक्ष:</b> श्री दयाराम मावस्कर</p>
+            <p><b>🔸 सचिव:</b> श्री बिनेस सावलकर</p>
+            <p><b>🔸 कोषाध्यक्ष:</b> श्री गोपाल खड़के</p>
+        </div>
+
+        <h4 style="margin: 10px 0 5px; color: #555;">मंडल सदस्य व कलाकार:</h4>
+        <ol start="5" id="default-members" style="font-size: 16px; line-height: 1.6;">
+            <li>श्री रामजी सावरकर</li>
+            <li>श्री नारायण मावस्कर</li>
+            <li>श्री गणेश बेठेकर</li>
+            <li>श्री संतु सावलकर</li>
+            <li>श्री सुखराम जामुनकर</li>
+            <li>श्री संतोष बेठेकर</li>
+            <li>श्री सुधीर बेठेकर</li>
+        </ol>
+        <ul id="member-list" style="font-size: 16px; margin-top: 8px;"></ul>
 
         <div class="admin-panel">
-            <h4>👤 नया सदस्य जोड़ें (Admin)</h4>
-            <input type="text" id="member-name" placeholder="पद और नाम (जैसे: अध्यक्ष - श्री रामलाल)">
-            <button class="save-btn" onclick="addMember()">सदस्य जोड़ें</button>
+            <h4>👤 नया सदस्य या पदाधिकारी जोड़ें (Admin)</h4>
+            <input type="text" id="member-name" placeholder="पद व नाम लिखें...">
+            <button class="save-btn" onclick="addMember()">जोड़ें</button>
         </div>
+    </div>
+
+    <!-- पिन बदलने की सेटिंग (सिर्फ एडमिन को दिखेगी) -->
+    <div class="card admin-panel" style="border-left: 5px solid #2e7d32;">
+        <h3 style="color: #2e7d32;">🔐 पिन (Password) बदलें</h3>
+        <p style="font-size: 13px; color: #555;">नया पिन डालने के बाद सेव बटन दबाएं:</p>
+        <input type="number" id="new-member-pin" placeholder="नया सदस्य पिन (जैसे: 1234)">
+        <input type="number" id="new-admin-pin" placeholder="नया एडमिन पिन (जैसे: 5566)">
+        <button class="save-btn" onclick="changePins()">नया पिन सेव करें</button>
     </div>
 
     <button class="logout-btn" onclick="closeApp()">बाहर निकलें (Logout)</button>
 </div>
 
-<!-- Firebase SDK (पूरा और सही वर्किंग URL) -->
+<!-- Firebase SDK -->
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc, query, orderBy } from "https://gstatic.com";
@@ -143,6 +172,44 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     window.isAdmin = false;
+
+    // डिफ़ॉल्ट पिन (डेटाबेस से अपडेट होंगे)
+    window.currentMemberPin = "1111";
+    window.currentAdminPin = "2027";
+
+    // लाइव पिन पढ़ना
+    onSnapshot(doc(db, "mandal_data", "security"), (docSnap) => {
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.memberPin) window.currentMemberPin = String(data.memberPin);
+            if (data.adminPin) window.currentAdminPin = String(data.adminPin);
+        }
+    });
+
+    // नया पिन सेव करना
+    window.changePins = async function() {
+        const mPin = document.getElementById("new-member-pin").value.trim();
+        const aPin = document.getElementById("new-admin-pin").value.trim();
+        
+        const updatedMemberPin = mPin || window.currentMemberPin;
+        const updatedAdminPin = aPin || window.currentAdminPin;
+
+        if (updatedMemberPin === updatedAdminPin) {
+            return alert("❌ सदस्य पिन और एडमिन पिन एक जैसे नहीं हो सकते!");
+        }
+
+        try {
+            await setDoc(doc(db, "mandal_data", "security"), {
+                memberPin: updatedMemberPin,
+                adminPin: updatedAdminPin
+            });
+            document.getElementById("new-member-pin").value = "";
+            document.getElementById("new-admin-pin").value = "";
+            alert("✅ पिन बदल गया है!\nनया सदस्य पिन: " + updatedMemberPin + "\nनया एडमिन पिन: " + updatedAdminPin);
+        } catch (e) {
+            alert("❌ पिन नहीं बदला जा सका! कारण: " + e.message);
+        }
+    };
 
     // 1. लाइव सूचना पढ़ना
     onSnapshot(doc(db, "mandal_data", "notice"), (docSnap) => {
@@ -236,7 +303,6 @@
         });
     });
 
-    // फोटो को छोटा (Compress) करके अपलोड करना
     window.uploadPhoto = function() {
         const fileInput = document.getElementById("photo-file");
         const caption = document.getElementById("photo-caption").value.trim();
@@ -280,17 +346,14 @@
         reader.readAsDataURL(fileInput.files[0]);
     };
 
-    // 4. लाइव सदस्य सूची पढ़ना
+    // 4. अतिरिक्त नए सदस्य पढ़ना
     const qMembers = query(collection(db, "members"), orderBy("time", "asc"));
     onSnapshot(qMembers, (snapshot) => {
         const list = document.getElementById("member-list");
         list.innerHTML = "";
-        if (snapshot.empty) {
-            list.innerHTML = "<li>अभी कोई सदस्य नहीं जोड़ा गया है।</li>";
-        }
         snapshot.forEach((docItem) => {
             const delBtn = window.isAdmin ? `<button class="del-btn" onclick="deleteItem('members', '${docItem.id}')">हटाएं</button>` : "";
-            list.innerHTML += `<li>${docItem.data().name} ${delBtn}</li>`;
+            list.innerHTML += `<li>12+. ${docItem.data().name} ${delBtn}</li>`;
         });
     });
 
@@ -300,7 +363,7 @@
         try {
             await addDoc(collection(db, "members"), { name: name, time: Date.now() });
             document.getElementById("member-name").value = "";
-            alert("✅ सदस्य का नाम जुड़ गया!");
+            alert("✅ नए सदस्य का नाम जुड़ गया!");
         } catch (e) {
             alert("❌ सेव नहीं हुआ! कारण: " + e.message);
         }
@@ -319,14 +382,14 @@
         var errorMsg = document.getElementById("error-msg");
         var adminPanels = document.querySelectorAll(".admin-panel");
 
-        if (pin === "1111") {
+        if (pin === window.currentMemberPin) {
             window.isAdmin = false;
             document.getElementById("login-box").style.display = "none";
             document.getElementById("app-box").style.display = "block";
             document.getElementById("role-badge").innerText = "सदस्य मोड";
             adminPanels.forEach(p => p.style.display = "none");
             errorMsg.style.display = "none";
-        } else if (pin === "2027") {
+        } else if (pin === window.currentAdminPin) {
             window.isAdmin = true;
             document.getElementById("login-box").style.display = "none";
             document.getElementById("app-box").style.display = "block";
